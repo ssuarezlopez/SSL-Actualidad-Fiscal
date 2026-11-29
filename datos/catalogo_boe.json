@@ -1,0 +1,10 @@
+[
+  {"nombre":"Código de Comercio y legislación complementaria","uso":"Libros, cuentas anuales y obligaciones mercantiles.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=035"},
+  {"nombre":"Código de Legislación Tributaria","uso":"Impuestos, gestión, inspección y revisión tributaria.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=049"},
+  {"nombre":"Código de Legislación Concursal","uso":"Insolvencia, reestructuración y tratamiento de créditos públicos.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=083_Codigo_de_Legislacion_Concursal&modo=1"},
+  {"nombre":"Código de Contabilidad Financiera y Sociedades","uso":"Registro contable, cuentas anuales y operaciones societarias.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=089_Codigo_de_Contabilidad_Financiera_y_Sociedades&modo=2&tipo=C"},
+  {"nombre":"Código de Auditoría de Cuentas","uso":"Obligación de auditar, informes y responsabilidades.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=090_Codigo_de_Auditoria_de_Cuentas&modo=2&tipo=C"},
+  {"nombre":"Código Laboral y de la Seguridad Social","uso":"Contratación, nóminas y cotización.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=093_Codigo_Laboral_y_de_la_Seguridad_Social_&modo=2&tipo=C"},
+  {"nombre":"Constitución Española","uso":"Principios tributarios y distribución de competencias.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=151_Constitucion_Espanola&modo=2&tipo=C"},
+  {"nombre":"Trabajo Autónomo","uso":"Estatuto del trabajo autónomo y obligaciones profesionales.","url":"https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=267_Trabajo_Autonomo&modo=2&tipo=C"}
+]

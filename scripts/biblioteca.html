@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca tributaria · SSL Actualidad Fiscal</title>
+<style>
+:root {color-scheme: light; color: #302b26; background: #f5f1eb; font: 16px/1.55 system-ui, sans-serif}
+body {margin: 0}
+main, .masthead {width: min(100% - 2.5rem, 58rem); margin-inline: auto}
+header {background: #302b26; color: #f5f1eb}
+.masthead {padding: 2.5rem 0}
+h1, h2 {font-family: Georgia, serif; line-height: 1.15; margin: .35rem 0 .55rem}
+h1 {font-size: clamp(2.1rem, 5vw, 3.4rem); font-weight: normal}
+h2 {font-size: clamp(1.35rem, 3vw, 1.9rem)}
+p {margin: .45rem 0}
+.brand {color: #e0c4a0; letter-spacing: .07em}
+.filters {display: grid; grid-template-columns: 2fr 1fr; gap: .75rem; margin: 1.5rem 0 .75rem}
+nav {display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.15rem 0}
+.panel {padding: clamp(1rem, 4vw, 2rem); background: white; margin: 1rem 0}
+.catalog {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; list-style: none; padding: 0}
+.catalog li {border-top: 1px solid #ddd4c8; padding-top: .65rem}
+.catalog a {font-weight: 650}
+.form-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; margin: 1rem 0}
+button {font: inherit; font-weight: 650; background: #634b31; color: white; border: 0; padding: .6rem 1rem; border-radius: .3rem; cursor: pointer}
+#tpo-result:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
+.filters[hidden] {display: none}
+label {display: grid; gap: .3rem; font-weight: 600}
+input, select {box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #817361; border-radius: .3rem; background: white; color: inherit; font: inherit}
+article {margin: 1rem 0; padding: clamp(1rem, 4vw, 2rem); border-top: .24rem solid #a8906f; background: #fff}
+.category, dt {font-weight: 700}
+.category, a {color: #634b31}
+.metadata {font-size: .9rem; color: #61574d}
+dd {margin: 0 0 .7rem}
+.sources {border-top: 1px solid #ddd4c8; padding-top: .6rem}
+details {padding: .8rem 0 2rem}
+summary {cursor: pointer; font-weight: 600}
+@media (max-width: 34rem) {.filters {grid-template-columns: 1fr}}
+@media print {header {background: white; color: black} .brand {color: black} article {break-inside: avoid} .filters, #results-status {display: none}}
+</style>
+</head>
+<body>
+<header><div class="masthead">
+  <p class="brand">SSL · Actualidad Fiscal</p>
+  <h1>Biblioteca tributaria</h1>
+  <p>España y Canarias · Actualizada el {{actualizado}}</p>
+</div></header>
+<main>
+  <nav aria-label="Secciones de la biblioteca">
+    <a href="#novedades">Novedades</a>
+    <a href="#codigos-boe">Códigos del BOE</a>
+    <a href="#tpo">Simulador TPO</a>
+  </nav>
+  <h2 id="novedades">Novedades tributarias</h2>
+  <div class="filters" hidden>
+    <label for="search">Buscar por tema o referencia
+      <input id="search" type="search" placeholder="Ej. modelo 130, retenciones, ATC">
+    </label>
+    <label for="tax">Impuesto o ámbito
+      <select id="tax"><option value="">Todos</option>{{impuestos}}</select>
+    </label>
+  </div>
+  <p id="results-status" role="status"></p>
+{{fichas}}
+  <details><summary>Revisiones pendientes</summary><ul>{{pendientes}}</ul></details>
+  <section class="panel" aria-labelledby="codigos-boe">
+    <h2 id="codigos-boe">Códigos del BOE</h2>
+    <ul class="catalog">{{codigos}}</ul>
+  </section>
+  <section class="panel" aria-labelledby="tpo">
+    <h2 id="tpo">TPO por compra de vivienda usada</h2>
+    <p>Canarias y Comunidad de Madrid · Cobertura verificada del {{tpoalcance}}.</p>
+    <p class="metadata">Estimación para una compraventa ordinaria sujeta a TPO de una vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La opción canaria calcula el supuesto del art. 31.1.a) indicado abajo. Quedan fuera otros tipos reducidos, bonificaciones, anexos, subastas y AJD.</p>
+    <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
+    <form id="tpo-form" autocomplete="off" hidden>
+      <div class="form-grid">
+        <label>Comunidad donde está la vivienda
+          <select name="territory">{{territorios}}</select>
+        </label>
+        <label>Fecha de devengo
+          <input name="devengo" type="date" min="{{tpoinicio}}" max="{{tpofin}}" required>
+        </label>
+        <label>Supuesto
+          <select name="scenario">
+            <option value="general">Tipo general antes de beneficios</option>
+            <option value="habitual">Canarias · Vivienda habitual sin otra vivienda</option>
+          </select>
+        </label>
+        <label>Valoración del inmueble
+          <select name="valuationKind">
+            <option value="reference">Hay valor de referencia certificado</option>
+            <option value="market">No existe o no se puede certificar</option>
+          </select>
+        </label>
+        <label>Precio pactado en euros
+          <input name="price" inputmode="decimal" placeholder="Ej. 180.000,00" required>
+        </label>
+        <label>Valor declarado si difiere del precio
+          <input name="declared" inputmode="decimal" placeholder="Ej. 180.000,00">
+        </label>
+        <label><span id="valuation-label">Valor de referencia catastral en la fecha de devengo</span>
+          <input name="valuation" inputmode="decimal" placeholder="Ej. 180.000,00" required>
+        </label>
+      </div>
+      <p class="metadata">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
+      <button type="submit">Calcular cuota</button>
+      <div id="tpo-result" role="status"></div>
+    </form>
+  </section>
+</main>
+<script type="application/json" id="tpo-data">{{tpodatos}}</script>
+<script>
+{{tposcript}}
+</script>
+<script>
+const search = document.querySelector("#search");
+const tax = document.querySelector("#tax");
+const status = document.querySelector("#results-status");
+const normalize = value => value.toLocaleLowerCase("es").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+const records = [...document.querySelectorAll("article")].map(article => ({
+  article,
+  text: normalize(article.textContent)
+}));
+
+function filterRecords() {
+  const terms = normalize(search.value).trim().split(/\s+/u).filter(Boolean);
+  let visible = 0;
+  for (const { article, text } of records) {
+    const matchesTax = !tax.value || article.dataset.impuesto === tax.value;
+    article.hidden = !matchesTax || !terms.every(term => text.includes(term));
+    if (!article.hidden) visible += 1;
+  }
+  status.textContent = new Intl.PluralRules("es").select(visible) === "one"
+    ? "1 ficha"
+    : `${visible} fichas`;
+}
+
+document.querySelector(".filters").hidden = false;
+search.addEventListener("input", filterRecords);
+tax.addEventListener("change", filterRecords);
+filterRecords();
+</script>
+</body>
+</html>

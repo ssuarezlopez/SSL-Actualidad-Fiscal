@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "actualizado": "2026-11-29",
+  "registros": [
+    {
+      "fecha_deteccion": "2026-11-29",
+      "fecha_verificacion": "2026-11-29",
+      "informe": "2026-11-29",
+      "id": "BOE-A-2026-24701-irpf-gastos",
+      "tipo": "Normativa",
+      "impuesto": "IRPF",
+      "materia": "Autónomos · Estimación directa simplificada",
+      "titulo": "Los autónomos en directa simplificada pueden deducir más gastos de difícil justificación en 2026",
+      "fecha_emision": "2026-11-24",
+      "fecha_publicacion": "2026-11-25",
+      "fecha_aplicacion": "2026-01-01",
+      "referencia": "BOE-A-2026-24701",
+      "fuente_url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701#a2",
+      "articulos": "Art. 2.dos del RDL 43/2026, DA 67.ª.1 y 3 LIRPF y art. 30.2.ª RIRPF.",
+      "regulacion_anterior": "Regla general del 5 % sobre el rendimiento neto previo a este concepto, con máximo de 2.000 €.",
+      "regulacion_nueva": "Para 2026, la regla general aumenta al 10 %, con máximo de 3.000 €. Se aplica al cálculo del rendimiento neto del pago fraccionado del cuarto trimestre de 2026.",
+      "afectados": "Empresarios y profesionales en estimación directa simplificada, incluidos los que desarrollan su actividad en Canarias.",
+      "excepciones": "La medida tiene reglas propias para Ceuta. La estimación directa normal queda fuera de esta ficha.",
+      "ejemplo": "Con 25.000 € de rendimiento previo, el gasto pasa de 1.250 € a 2.500 €. El rendimiento neto baja de 23.750 € a 22.500 €. La diferencia de 1.250 € reduce el rendimiento neto. El ahorro en cuota depende de la liquidación.",
+      "actuaciones": "Identificar los clientes en directa simplificada, recalcular el modelo 130 del cuarto trimestre cuando proceda y trasladar el ajuste a la previsión de Renta 2026.",
+      "plazos": "Pago fraccionado del 4T de 2026 y declaración anual del ejercicio 2026.",
+      "vigencia": "Aplicable al ejercicio 2026",
+      "fuentes_adicionales": [
+        {
+          "nombre": "Regla general del Reglamento del IRPF",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820#a30"
+        }
+      ]
+    },
+    {
+      "fecha_deteccion": "2026-11-29",
+      "fecha_verificacion": "2026-11-29",
+      "informe": "2026-11-29",
+      "id": "BOC-2026-238-4161",
+      "tipo": "Resolución operativa",
+      "impuesto": "Gestión tributaria",
+      "materia": "Canarias · Atención de la ATC",
+      "titulo": "La ATC fija servicios mínimos durante los paros",
+      "fecha_emision": "2026-11-24",
+      "fecha_publicacion": "2026-11-26",
+      "fecha_aplicacion": null,
+      "referencia": "BOC 238/2026, anuncio 4161",
+      "fuente_url": "https://www.gobiernodecanarias.org/boc/2026/238/pda/4161.html",
+      "articulos": "Resuelvo único. Fundamento en el Decreto 24/1987 y art. 12.2.C).a) de la Ley canaria 7/2014.",
+      "alcance": "La resolución fija servicios mínimos en ambas provincias canarias y recoge paros de duración creciente hasta junio de 2027.",
+      "afectados": "Contribuyentes y representantes que necesitan atención de la ATC durante las franjas anunciadas.",
+      "actuaciones": "Anticipar las gestiones que requieran asistencia y guardar el justificante de presentación. Aplicar los plazos ordinarios salvo ampliación expresa.",
+      "plazos": "30/11/2026 de 11:00 a 11:30. 10, 16 y 23/12/2026 de 11:00 a 12:00. La resolución recoge el calendario posterior.",
+      "vigencia": "Calendario publicado, sujeto a cambios posteriores"
+    },
+    {
+      "fecha_deteccion": "2026-11-29",
+      "fecha_verificacion": "2026-11-29",
+      "informe": "2026-11-29",
+      "id": "BOE-A-2026-24120-irpf-trabajo",
+      "tipo": "Normativa",
+      "impuesto": "IRPF",
+      "materia": "Trabajo · Deducción y retenciones",
+      "titulo": "El IRPF de 2027 amplía la deducción salarial y la incorpora al cálculo de la retención",
+      "fecha_emision": "2026-11-17",
+      "fecha_publicacion": "2026-11-18",
+      "fecha_aplicacion": "2027-01-01",
+      "referencia": "BOE-A-2026-24120",
+      "fuente_url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24120",
+      "articulos": "Arts. 5 y 6 del RDL 38/2026, DA 61.ª LIRPF y art. 85.3 y 4 RIRPF.",
+      "regulacion_anterior": "En 2026, el máximo teórico es de 590,89 € hasta 17.094 € de rendimientos íntegros. A partir de ese importe se reduce en el 20 % del exceso y se exige un rendimiento inferior a 20.048,45 €. El art. 85.3 RIRPF pasa a ser el apartado 4.",
+      "regulacion_nueva": "En 2027, el máximo teórico es de 1.033,58 € hasta 18.004 € de rendimientos íntegros. La deducción disminuye en 0,20 € por cada euro de exceso y se exige un rendimiento inferior a 23.171,89 €. El nuevo art. 85.3 minorará la cuota de retención correspondiente a las retribuciones elegibles, con un suelo de cero.",
+      "afectados": "Personas con rendimientos de servicios efectivos en relación laboral o estatutaria dentro de los umbrales.",
+      "excepciones": "En la declaración, las demás rentas no exentas no pueden superar 6.500 €. La deducción está limitada por la parte proporcional de las cuotas íntegras estatal y autonómica correspondiente a los rendimientos netos elegibles.",
+      "ejemplo": "Con 20.000 € de salario bruto y sin otras rentas no exentas, la deducción teórica antes del límite de cuota es 9,69 € en 2026 y 634,38 € en 2027. La diferencia teórica es de 624,69 €. La menor retención afecta a la liquidez de las nóminas.",
+      "actuaciones": "Verificar la actualización del programa de nóminas y separar el cálculo de la retención de la deducción aplicable en Renta.",
+      "plazos": "Efectos fiscales desde el 01/01/2027. Acuerdo de convalidación publicado el 28/11/2026.",
+      "vigencia": "Convalidado. Efectos en IRPF desde 01/01/2027",
+      "relaciones": [
+        "BOE-A-2026-25021"
+      ],
+      "fuentes_adicionales": [
+        {
+          "nombre": "Deducción aplicable en 2026",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2026-3810&lang=es&p=20260930&tn=0#a28"
+        },
+        {
+          "nombre": "Convalidación en el sumario del 28/11",
+          "url": "https://www.boe.es/boe/dias/2026/11/28/"
+        }
+      ]
+    }
+  ],
+  "pendientes": [
+    {
+      "periodo": "2026-11-25/2026-11-29",
+      "fuentes": [
+        "BOE",
+        "BOC",
+        "ATC"
+      ],
+      "estado": "Revalidar textos oficiales antes de incorporar noticias anteriores"
+    },
+    {
+      "periodo": "2026-11-25/2026-11-29",
+      "fuentes": [
+        "BOE"
+      ],
+      "estado": "Completar revisión del RDL 43/2026: pagos fraccionados de 2027, IVA, sistemas de facturación y remisiones."
+    }
+  ],
+  "campos": [
+    "id",
+    "tipo",
+    "impuesto",
+    "materia",
+    "titulo",
+    "fecha_emision",
+    "fecha_publicacion",
+    "fecha_deteccion",
+    "fecha_aplicacion",
+    "fuente_url",
+    "referencia",
+    "articulos",
+    "regulacion_anterior",
+    "regulacion_nueva",
+    "criterio",
+    "alcance",
+    "afectados",
+    "excepciones",
+    "ejemplo",
+    "riesgos",
+    "actuaciones",
+    "plazos",
+    "comunicacion_cliente",
+    "vigencia",
+    "relaciones",
+    "informe",
+    "fecha_verificacion"
+  ]
+}
