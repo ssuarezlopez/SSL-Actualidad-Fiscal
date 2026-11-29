@@ -38,7 +38,8 @@ function rateQuota(base, rate) {
   return (base * BigInt(rate) + 5000n) / 10000n;
 }
 
-function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles", young = false }) {
+function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles",
+  young = false, displacement, olderVehicle, historicVehicle }) {
   const rule = data.reglas.find(item => item.territorio === territory
     && (item.operacion ?? "inmuebles") === operation
     && item.desde <= date && date <= item.hasta);
@@ -50,6 +51,16 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
     throw new Error("El precio y la valoración deben ser superiores a cero.");
   }
   const base = [priceCents, declaredCents, valuationCents].reduce((a, b) => a > b ? a : b);
+  if (operation === "turismos") {
+    const capacity = Number(displacement);
+    if (!Number.isSafeInteger(capacity) || capacity < 1) {
+      throw new Error("Introduce una cilindrada superior a cero en centímetros cúbicos.");
+    }
+    const bracket = olderVehicle && !historicVehicle
+      ? rule.cuotas_por_cilindrada.find(([limit]) => capacity <= limit)
+      : null;
+    if (bracket) return { rule, base, quota: BigInt(bracket[1]), fixedQuota: true };
+  }
   if (rule.cobertura_maxima_euros && base > BigInt(rule.cobertura_maxima_euros) * 100n) {
     throw new Error("La vivienda supera 1.000.000 €. Esta simulación no cubre ese supuesto.");
   }
@@ -127,13 +138,17 @@ if (typeof document !== "undefined") {
     scenario.options[0].disabled = movableOnly;
     scenario.options[2].disabled = !data.reglas.some(rule => rule.territorio === territory.value && rule.operacion === "muebles");
     scenario.options[3].disabled = territory.value !== "andalucia";
+    scenario.options[4].disabled = !data.reglas.some(rule => rule.territorio === territory.value && rule.operacion === "turismos");
     if (scenario.selectedOptions[0].disabled) scenario.value = movableOnly ? "muebles" : "general";
-    const isMovable = scenario.value === "muebles";
+    const vehicle = scenario.value === "turismos";
+    const isMovable = scenario.value === "muebles" || vehicle;
     form.elements.valuationKind.disabled = isMovable;
-    document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
+    document.querySelector("#vehicle-fields").hidden = !vehicle;
+    document.querySelector("#vehicle-fields").disabled = !vehicle;
+    document.querySelector("#habitual-note").hidden = territory.value !== "canarias" || isMovable;
     document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
     document.querySelector("#madrid-note").hidden = territory.value !== "madrid" || !["general", "habitual"].includes(scenario.value);
-    document.querySelector("#madrid-movable-note").hidden = territory.value !== "madrid" || !isMovable;
+    document.querySelector("#madrid-movable-note").hidden = territory.value !== "madrid" || scenario.value !== "muebles";
     document.querySelector("#valuation-kind").hidden = isMovable;
     document.querySelector("#territory-label").textContent = isMovable
       ? "Comunidad de residencia habitual del comprador"
@@ -154,20 +169,26 @@ if (typeof document !== "undefined") {
     try {
       amounts.forEach(finishAmount);
       const date = form.elements.devengo.value;
-      const isMovable = scenario.value === "muebles";
+      const isMovable = ["muebles", "turismos"].includes(scenario.value);
       const result = calculateTpo(data, {
         territory: territory.value, date,
         price: form.elements.price.value.trim(), declared: form.elements.declared.value.trim(),
         valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual",
         young: scenario.value === "joven",
-        operation: isMovable ? "muebles" : "inmuebles"
+        operation: isMovable ? scenario.value : "inmuebles",
+        displacement: form.elements.displacement.value,
+        olderVehicle: form.elements.olderVehicle.checked,
+        historicVehicle: form.elements.historicVehicle.checked
       });
       const summary = document.createElement("strong");
       summary.textContent = `Cuota estimada · ${money(result.quota)}`;
       const calculation = document.createElement("p");
       const dateText = date.split("-").reverse().join("/");
       const basis = !isMovable && form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
-      calculation.textContent = `${data.territorios[territory.value]} · Devengo ${dateText}. Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. La base es el mayor del precio, el valor declarado y el ${basis}.`;
+      const ruleDetail = result.fixedQuota
+        ? "Cuota fija según la antigüedad y cilindrada del turismo."
+        : `Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. La base es el mayor del precio, el valor declarado y el ${basis}.`;
+      calculation.textContent = `${data.territorios[territory.value]} · Devengo ${dateText}. ${ruleDetail}`;
       output.append(summary, calculation);
       if (result.benefit) {
         const limit = document.createElement("p");

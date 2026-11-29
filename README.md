@@ -20,7 +20,7 @@ El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026.
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
 El simulador de TPO incluye compraventas ordinarias de vivienda usada en
 Canarias, Madrid, Andalucía, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
-particulares en Cataluña, Galicia y Madrid. La vivienda usada se calcula
+particulares en Canarias, Cataluña, Galicia y Madrid. En Canarias también se calcula la compraventa ordinaria entre particulares de turismos usados de combustión desde 2025, con el 5,5 % general y las cuotas fijas del artículo 38 ter. El valor de mercado o el obtenido de las tablas oficiales se introduce en el formulario. La vivienda usada se calcula
 al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
 sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 % y el de menores de 35 años al 3,5 %. En Madrid incluye el supuesto general de bonificación de vivienda habitual del 10 %. Las fechas de cobertura figuran junto al formulario.
 
@@ -40,3 +40,5 @@ La estimación del IRPF incluye maternidad para un hijo con meses de derecho y a
 El formulario de usufructo permite valorar por separado el usufructo vitalicio o temporal simple y la nuda propiedad al constituirse los derechos, según la Ley 29/1987 y su reglamento.
 
 En Madrid también se calcula Sucesiones y Donaciones desde la base liquidable o la cuota previa para devengos desde el 01/01/2025. Se aplica la tarifa y el coeficiente madrileños, incluida la corrección por salto, y se distingue el cambio de bonificaciones del 01/07/2025. La cobertura excluye la acumulación de adquisiciones. Para el grupo III se simula una cuota enteramente atribuible a bienes y derechos declarados en el plazo que admite el artículo 25.
+
+Andalucía se calcula desde la base liquidable o la cuota previa para devengos desde el 01/01/2025. Se aplican la tarifa, los multiplicadores por parentesco y las bonificaciones de los artículos 37 a 40 de la Ley 5/2021, con la modificación de los requisitos de las donaciones desde el 01/01/2026. La cobertura se limita a donaciones con una sola entrega y sin acumulaciones.

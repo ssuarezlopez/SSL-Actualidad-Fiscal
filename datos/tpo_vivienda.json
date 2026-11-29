@@ -23,6 +23,41 @@
   "reglas": [
     {
       "territorio": "canarias",
+      "operacion": "turismos",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 550,
+      "cuotas_por_cilindrada": [[1000,4000],[1500,7000],[2000,11500]],
+      "fuentes": [
+        {
+          "nombre": "Decreto Legislativo canario 1/2009, artículo 38 ter, cuotas de turismos",
+          "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a38ter"
+        },
+        {
+          "nombre": "Decreto Legislativo canario 1/2009, artículo 31.1.d), tipo general de bienes muebles",
+          "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"
+        },
+        {
+          "nombre": "Agencia Tributaria Canaria, modelo 620",
+          "url": "https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-620"
+        }
+      ]
+    },
+    {
+      "territorio": "canarias",
+      "operacion": "muebles",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 550,
+      "fuentes": [
+        {
+          "nombre": "Decreto Legislativo canario 1/2009, artículo 31.1.d), tipo general de bienes muebles",
+          "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"
+        }
+      ]
+    },
+    {
+      "territorio": "canarias",
       "desde": "2025-01-01",
       "hasta": "2025-12-31",
       "general": 650,

@@ -101,12 +101,14 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
   return { kinship, personal, housing, homeInheritance, insurance, other, liquid };
 }
 
+const isdCoverageStart = { canarias: "2023-09-06", madrid: "2025-01-01", andalucia: "2025-01-01" };
+
 function calculateIsdFromBase(data, inputs) {
   const base = toCents(inputs.liquidBase);
-  if (inputs.territory === "madrid" && inputs.operation === "donacion" && base > toCents(inputs.taxableGift)) {
+  if (["madrid", "andalucia"].includes(inputs.territory) && inputs.operation === "donacion" && base > toCents(inputs.taxableGift)) {
     throw new Error("La base liquidable de la donación no puede superar su base imponible.");
   }
-  const assets = toCents(inputs.assets);
+  const assets = data.coeficientes.length > 1 ? toCents(inputs.assets) : 0n;
   const gross = applyScale(base, data.tarifa);
   const column = { I: 1, II: 1, III: 2, IV: 3 }[inputs.group];
   if (!column) throw new Error("Selecciona un grupo de parentesco válido.");
@@ -154,16 +156,29 @@ function calculateMadridIsdBonusRate({ operation, date, group, publicDocument, c
   return validDocument && fundsJustified ? kinshipRate : 0;
 }
 
+function calculateAndalusiaIsdBonusRate({ operation, date, group, publicDocument,
+  taxableGift, privateDocumentAllowed, fundsJustified, andalusianAsset }) {
+  if (!["I", "II"].includes(group)) return 0;
+  if (operation === "herencia") return 9900;
+  const smallGift = date >= "2026-01-01" && toCents(taxableGift) <= 500000n;
+  const validDocument = publicDocument || (smallGift && privateDocumentAllowed);
+  const validFunds = andalusianAsset !== "funds" || smallGift || fundsJustified;
+  return validDocument && validFunds ? 9900 : 0;
+}
+
+const regionalIsdBonusRates = { madrid: calculateMadridIsdBonusRate, andalucia: calculateAndalusiaIsdBonusRate };
+
 function calculateIsdBonus(inputs) {
   const { territory = "canarias", operation, date, group, quota, publicDocument, previousBonus } = inputs;
-  const startDate = territory === "madrid" ? "2025-01-01" : "2023-09-06";
-  if (date < startDate || date > "2026-11-29") {
+  const startDate = isdCoverageStart[territory];
+  if (!startDate || !date || date < startDate || date > "2026-11-29") {
     throw new Error("Fecha de devengo fuera de la cobertura verificada.");
   }
   const before = toCents(quota);
   const canaryEligible = operation === "herencia" ? ["I", "II", "III"].includes(group)
     : ["I", "II"].includes(group) && publicDocument && !previousBonus;
-  const rate = territory === "madrid" ? calculateMadridIsdBonusRate(inputs) : (canaryEligible ? 9990 : 0);
+  const regionalRate = regionalIsdBonusRates[territory];
+  const rate = regionalRate ? regionalRate(inputs) : (canaryEligible ? 9990 : 0);
   const bonus = rateQuota(before, rate);
   return { eligible: rate > 0, rate, bonus, after: before - bonus };
 }
@@ -264,19 +279,25 @@ if (typeof document !== "undefined") {
   function updateIsdMode() {
     const { mode, operation, group, housingDonation, territory, date } = isd.elements;
     const madrid = territory.value === "madrid";
+    const andalucia = territory.value === "andalucia";
+    const canarias = territory.value === "canarias";
     const newMadridRules = madrid && date.value >= "2025-07-01";
+    const newAndalusiaRules = andalucia && date.value >= "2026-01-01";
     const grossOption = mode.querySelector('option[value="gross"]');
-    grossOption.disabled = madrid;
-    if (madrid && mode.value === "gross") mode.value = "base";
+    grossOption.disabled = !canarias;
+    if (!canarias && mode.value === "gross") mode.value = "base";
     const gross = mode.value === "gross";
     const inheritance = operation.value === "herencia";
-    date.min = madrid ? "2025-01-01" : "2023-09-06";
-    document.getElementById("isd-canarias-note").hidden = madrid;
+    date.min = isdCoverageStart[territory.value];
+    document.getElementById("isd-canarias-note").hidden = !canarias;
     document.getElementById("isd-madrid-note").hidden = !madrid;
+    document.getElementById("isd-andalucia-note").hidden = !andalucia;
+    document.getElementById("isd-madrid-document-note").hidden = !madrid;
+    document.getElementById("isd-andalucia-document-note").hidden = !newAndalusiaRules;
     document.getElementById("donation-conditions").hidden = inheritance;
     const availability = {
       liquidBase: mode.value === "base",
-      assets: mode.value !== "quota",
+      assets: mode.value !== "quota" && !andalucia,
       quota: mode.value === "quota",
       grossBase: gross,
       age: gross && (inheritance || housingDonation.checked),
@@ -287,12 +308,13 @@ if (typeof document !== "undefined") {
       totalHome: gross && inheritance,
       lifeInsurance: gross && inheritance,
       housingDonation: gross && !inheritance,
-      previousBonus: !madrid && !inheritance,
+      previousBonus: canarias && !inheritance,
       publicDocument: !inheritance,
       consanguineous: madrid && !newMadridRules && group.value === "III",
-      taxableGift: madrid && !inheritance,
-      privateDocumentAllowed: newMadridRules && !inheritance,
-      fundsJustified: madrid && !inheritance
+      taxableGift: !canarias && !inheritance,
+      privateDocumentAllowed: (newMadridRules || newAndalusiaRules) && !inheritance,
+      fundsJustified: !canarias && !inheritance,
+      andalusianAsset: andalucia && !inheritance
     };
     for (const [name, enabled] of Object.entries(availability)) {
       const field = isd.elements[name];
