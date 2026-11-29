@@ -86,7 +86,14 @@ def build():
     )
     first_date = min(rule["desde"] for rule in tpo["reglas"])
     last_date = max(rule["hasta"] for rule in tpo["reglas"])
+    editions = []
+    for path in sorted((ROOT / "docs" / "informes").glob("*.html"), reverse=True):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", path.stem):
+            label = display_date(path.stem)
+            editions.append(f'<li><a href="informes/{path.name}">Actualidad Fiscal · {label}</a></li>')
+    archive = '<ul>' + "".join(editions) + '</ul>' if editions else '<p>Ediciones pendientes de publicación.</p>'
     replacements = {
+        "{{informes}}": archive,
         "{{codigos}}": catalog_links,
         "{{territorios}}": territories,
         "{{tpoinicio}}": first_date,

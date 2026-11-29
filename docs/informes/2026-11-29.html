@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Actualidad Fiscal · 29/11/2026</title>
+<style>
+:root { color-scheme: light; color: #302b26; background: #f5f1eb; font: 16px/1.6 system-ui, sans-serif }
+body { margin: 0 }
+header { color: #fff; background: #302b26; padding: 2.5rem max(1rem, calc((100% - 52rem)/2)) }
+header p { margin: 0; color: #e4c7a2 }
+main { width: min(52rem, calc(100% - 2rem)); margin: auto; padding-bottom: 2rem }
+h1,h2 { font-family: Georgia, serif; line-height: 1.2 }
+h1 { font-size: clamp(2rem, 6vw, 3.5rem); margin: .55rem 0 }
+section { background: #fff; border-top: .25rem solid #a8906f; margin: 1rem 0; padding: 1rem clamp(1rem, 4vw, 2rem) }
+a { color: #634b31 }
+nav a { display: inline-block; margin: .25rem .85rem .25rem 0 }
+label { display: block; font-weight: 650 }
+input { box-sizing: border-box; width: min(100%, 20rem); font: inherit; padding: .5rem; margin: .25rem 0 }
+output { display: block; font-weight: 700 }
+</style>
+</head>
+<body>
+<header>
+  <p>SSL · España y Canarias</p>
+  <h1>Actualidad Fiscal</h1>
+  <time datetime="2026-11-29">29 de noviembre de 2026</time>
+</header>
+<main>
+  <nav aria-label="Navegación del informe">
+    <a href="../#informes">Archivo de informes</a>
+    <a href="#autonomos">Autónomos</a>
+    <a href="#nominas">Nóminas</a>
+    <a href="#atc">Atención de la ATC</a>
+  </nav>
+  <section aria-labelledby="resumen">
+    <h2 id="resumen">Resumen ejecutivo</h2>
+    <p>Recalcula el rendimiento de los autónomos en estimación directa simplificada para el cuarto trimestre. Prepara el programa de nóminas para la nueva deducción de 2027 y anticipa trámites que requieran asistencia de la ATC durante el paro del lunes 30.</p>
+    <p>Edición de recuperación con tres novedades de días anteriores contrastadas en fuentes oficiales.</p>
+  </section>
+  <section aria-labelledby="autonomos">
+    <h2 id="autonomos">Autónomos · Mayor gasto deducible en 2026</h2>
+    <p>El artículo 2.dos del Real Decreto-ley 43/2026 añade la disposición adicional 67.ª de la Ley del IRPF. Para el supuesto general en estimación directa simplificada, el porcentaje conjunto de provisiones deducibles y gastos de difícil justificación pasa del 5 % al 10 % y el límite anual de 2.000 a 3.000 euros. La regla también se tiene en cuenta al calcular el rendimiento neto del pago fraccionado del cuarto trimestre de 2026.</p>
+    <p>Revisa el modelo 130 cuando proceda y la previsión de Renta 2026. Con 25.000 € de rendimiento neto previo al concepto, el gasto pasa de 1.250 € a 2.500 €. El rendimiento neto baja en 1.250 € y el efecto en cuota depende de la liquidación.</p>
+    <div id="calculo" hidden>
+      <label for="rendimiento">Rendimiento neto previo en euros</label>
+      <input id="rendimiento" type="number" min="0" max="999999999" step="0.01" value="25000">
+      <output for="rendimiento" id="diferencia" aria-live="polite"></output>
+      <p>Comparación con la regla general del artículo 30 del Reglamento del IRPF. El cálculo muestra la reducción adicional del rendimiento neto.</p>
+    </div>
+    <p><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24701#a2">BOE · RDL 43/2026, artículo 2</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820#a30">Reglamento del IRPF, artículo 30</a></p>
+  </section>
+  <section aria-labelledby="nominas">
+    <h2 id="nominas">Nóminas · Deducción por rendimientos del trabajo en 2027</h2>
+    <p>Desde el 1 de enero de 2027, la disposición adicional 61.ª de la Ley del IRPF fija una deducción teórica máxima de 1.033,58 € hasta 18.004 € de rendimientos íntegros elegibles. Por encima de 18.004 €, el importe baja 0,20 € por cada euro adicional, con un umbral de elegibilidad inferior a 23.171,89 €. Se exige una relación laboral o estatutaria efectiva y las restantes rentas no exentas pueden sumar, como máximo, 6.500 €. Opera un límite ligado a la parte correspondiente de las cuotas íntegras.</p>
+    <p>Con 20.000 € de rendimientos íntegros elegibles y sin otras rentas, el importe teórico antes del límite de cuota es 634,38 €. Comprueba por separado las retenciones de nómina conforme al artículo 85.3 del Reglamento del IRPF.</p>
+    <p><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2026-24120">BOE · RDL 38/2026, artículos 5 y 6</a> · <a href="https://www.boe.es/boe/dias/2026/11/28/">Sumario del acuerdo de convalidación, 28/11/2026</a></p>
+  </section>
+  <section aria-labelledby="atc">
+    <h2 id="atc">Canarias · Servicios mínimos de la ATC</h2>
+    <p>La resolución de 24 de noviembre establece los servicios mínimos de la Agencia Tributaria Canaria. El calendario publicado recoge un paro el 30 de noviembre de 11:00 a 11:30 y paros el 10, 16 y 23 de diciembre de 11:00 a 12:00. Anticipa las gestiones que requieran asistencia, conserva el justificante de presentación y aplica los plazos ordinarios salvo ampliación expresa.</p>
+    <p><a href="https://www.gobiernodecanarias.org/boc/2026/238/pda/4161.html">BOC núm. 238 · Resolución 4161 y calendario</a></p>
+  </section>
+  <section aria-labelledby="cobertura">
+    <h2 id="cobertura">Cobertura</h2>
+    <p>Sigue en revisión el período del 25 al 29 de noviembre en BOE, BOC y doctrina de la ATC. El análisis del RDL 43/2026 se limita en esta edición a la regla de estimación directa simplificada descrita.</p>
+  </section>
+</main>
+<script>
+const amount = document.querySelector("#rendimiento");
+const result = document.querySelector("#diferencia");
+const currency = new Intl.NumberFormat("es-ES", {style: "currency", currency: "EUR"});
+function calculate() {
+  if (!amount.validity.valid || amount.value === "") {
+    result.textContent = "Introduce un importe válido con hasta dos decimales.";
+    return;
+  }
+  const value = Math.round(amount.valueAsNumber * 100);
+  const previous = Math.min(200000, Math.round(value * 5 / 100));
+  const current = Math.min(300000, Math.round(value * 10 / 100));
+  result.textContent = `Regla general ${currency.format(previous / 100)} · Ejercicio 2026 ${currency.format(current / 100)} · Diferencia ${currency.format((current - previous) / 100)}`;
+}
+amount.addEventListener("input", calculate);
+calculate();
+document.querySelector("#calculo").hidden = false;
+</script>
+</body>
+</html>

@@ -48,6 +48,7 @@ summary {cursor: pointer; font-weight: 600}
 <main>
   <nav aria-label="Secciones de la biblioteca">
     <a href="#novedades">Novedades</a>
+    <a href="#informes">Informes</a>
     <a href="#codigos-boe">Códigos del BOE</a>
     <a href="#tpo">Simulador TPO</a>
   </nav>
@@ -63,6 +64,10 @@ summary {cursor: pointer; font-weight: 600}
   <p id="results-status" role="status"></p>
 {{fichas}}
   <details><summary>Revisiones pendientes</summary><ul>{{pendientes}}</ul></details>
+  <section class="panel" aria-labelledby="informes">
+    <h2 id="informes">Informes publicados</h2>
+    {{informes}}
+  </section>
   <section class="panel" aria-labelledby="codigos-boe">
     <h2 id="codigos-boe">Códigos del BOE</h2>
     <ul class="catalog">{{codigos}}</ul>
