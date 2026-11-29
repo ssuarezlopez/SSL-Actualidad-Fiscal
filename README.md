@@ -19,10 +19,10 @@ El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026.
 
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
 El simulador de TPO incluye compraventas ordinarias de vivienda usada en
-Canarias, Madrid y Andalucía, y compraventas de bienes muebles entre
+Canarias, Madrid, Andalucía y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
 particulares en Cataluña bajo la tarifa TMV. La vivienda usada se calcula
 al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
-sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 %. Las fechas de cobertura figuran junto al formulario.
+sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 % y el de menores de 35 años al 3,5 %. En Madrid incluye el supuesto general de bonificación de vivienda habitual del 10 %. Las fechas de cobertura figuran junto al formulario.
 
 Las reglas del simulador están en `datos/tpo_vivienda.json`. El intervalo de
 cada regla delimita los devengos comprobados. Antes de ampliar un intervalo,
@@ -31,4 +31,4 @@ transitorias. Cuando cambie una regla, conserve el intervalo histórico y su
 fuente. Genere de nuevo el HTML con `python3 scripts/compilar.py`. Los datos
 introducidos se calculan en el navegador y el simulador no los transmite.
 
-El IRPF calcula la cuota íntegra correspondiente a la base liquidable general para Canarias (2024 y 2025) y Madrid (2025), a partir de las partes del mínimo imputables a esa base introducidas por el usuario. Sucesiones y Donaciones calcula la bonificación por parentesco en Canarias a partir de la cuota tributaria ya determinada.
+El IRPF calcula la cuota íntegra correspondiente a las bases liquidables general y del ahorro para Canarias (2024 y 2025) y Madrid (2025), a partir de las partes del mínimo imputables a cada base introducidas por el usuario. Sucesiones y Donaciones calcula tarifa, coeficiente multiplicador, corrección por salto y bonificación por parentesco en Canarias desde la base liquidable. También admite una cuota tributaria previa.

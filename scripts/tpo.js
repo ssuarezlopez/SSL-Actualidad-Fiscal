@@ -38,7 +38,7 @@ function rateQuota(base, rate) {
   return (base * BigInt(rate) + 5000n) / 10000n;
 }
 
-function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles" }) {
+function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles", young = false }) {
   const rule = data.reglas.find(item => item.territorio === territory
     && (item.operacion ?? "inmuebles") === operation
     && item.desde <= date && date <= item.hasta);
@@ -50,13 +50,18 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
     throw new Error("El precio y la valoración deben ser superiores a cero.");
   }
   const base = [priceCents, declaredCents, valuationCents].reduce((a, b) => a > b ? a : b);
-  const reduced = habitual && rule.habitual;
-  if (habitual && !rule.habitual) {
+  if (rule.cobertura_maxima_euros && base > BigInt(rule.cobertura_maxima_euros) * 100n) {
+    throw new Error("La vivienda supera 1.000.000 €. Esta simulación no cubre ese supuesto.");
+  }
+  const benefit = young ? rule.joven : habitual ? rule.habitual : null;
+  if ((young || habitual) && !benefit) {
     throw new Error("Este supuesto de vivienda habitual no está disponible para el territorio y la fecha indicados.");
   }
-  const rate = reduced && base <= BigInt(reduced.limite_euros) * 100n ? reduced.tipo : rule.general;
-  const quota = rateQuota(base, rate);
-  return { rule, base, quota, rate };
+  const qualifies = benefit && base <= BigInt(benefit.limite_euros) * 100n;
+  const rate = qualifies && benefit.tipo !== undefined ? benefit.tipo : rule.general;
+  const gross = rateQuota(base, rate);
+  const bonus = qualifies && benefit.bonificacion ? rateQuota(gross, benefit.bonificacion) : 0n;
+  return { rule, base, quota: gross - bonus, rate, benefit, bonus };
 }
 
 if (typeof document !== "undefined") {
@@ -111,17 +116,21 @@ if (typeof document !== "undefined") {
 
   function refresh() {
     const isMovable = territory.value === "catalunya";
-    const canaryOption = scenario.options[1];
-    canaryOption.disabled = !["canarias", "andalucia"].includes(territory.value);
-    canaryOption.textContent = territory.value === "andalucia"
-      ? "Andalucía · Vivienda habitual, supuesto general del 6 %"
-      : "Canarias · Vivienda habitual sin otra vivienda";
+    const habitualOption = scenario.options[1];
+    habitualOption.disabled = !["canarias", "andalucia", "madrid"].includes(territory.value);
+    habitualOption.textContent = {
+      andalucia: "Andalucía · Vivienda habitual, supuesto general del 6 %",
+      canarias: "Canarias · Vivienda habitual sin otra vivienda",
+      madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
+    }[territory.value] ?? "Vivienda habitual";
     scenario.options[0].disabled = isMovable;
     scenario.options[2].disabled = !isMovable;
+    scenario.options[3].disabled = territory.value !== "andalucia";
     if (scenario.selectedOptions[0].disabled) scenario.value = isMovable ? "muebles" : "general";
     form.elements.valuationKind.disabled = isMovable;
     document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
     document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
+    document.querySelector("#madrid-note").hidden = territory.value !== "madrid";
     document.querySelector("#valuation-kind").hidden = isMovable;
     document.querySelector("#territory-label").textContent = isMovable
       ? "Comunidad de residencia habitual del comprador"
@@ -147,6 +156,7 @@ if (typeof document !== "undefined") {
         territory: territory.value, date,
         price: form.elements.price.value.trim(), declared: form.elements.declared.value.trim(),
         valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual",
+        young: scenario.value === "joven",
         operation: isMovable ? "muebles" : "inmuebles"
       });
       const summary = document.createElement("strong");
@@ -156,9 +166,12 @@ if (typeof document !== "undefined") {
       const basis = !isMovable && form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
       calculation.textContent = `${data.territorios[territory.value]} · Devengo ${dateText}. Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. La base es el mayor del precio, el valor declarado y el ${basis}.`;
       output.append(summary, calculation);
-      if (scenario.value === "habitual") {
+      if (result.benefit) {
         const limit = document.createElement("p");
-        limit.textContent = `Límite para el tipo reducido del ${percent.format(result.rule.habitual.tipo / 10000)}: ${money(BigInt(result.rule.habitual.limite_euros) * 100n)}.`;
+        limit.textContent = `Límite de valor del beneficio: ${money(BigInt(result.benefit.limite_euros) * 100n)}.`;
+        if (result.benefit.bonificacion) {
+          limit.textContent += ` Bonificación aplicada: ${money(result.bonus)}.`;
+        }
         output.append(limit);
       }
       const sources = document.createElement("ul");

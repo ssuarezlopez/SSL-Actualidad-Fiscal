@@ -4,7 +4,8 @@
     "canarias": "Canarias",
     "madrid": "Comunidad de Madrid",
     "andalucia": "Andalucía",
-    "catalunya": "Cataluña"
+    "catalunya": "Cataluña",
+    "valencia": "Comunitat Valenciana"
   },
   "fuentes_comunes": [
     {
@@ -66,8 +67,16 @@
         {
           "nombre": "Publicación del tipo general del 6 % en el BOCM",
           "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"
+        },
+        {
+          "nombre": "Bonificación por adquisición de vivienda habitual. Art. 30 bis del Decreto Legislativo 1/2010",
+          "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30bis"
         }
-      ]
+      ],
+      "habitual": {
+        "bonificacion": 1000,
+        "limite_euros": 250000
+      }
     },
     {
       "territorio": "andalucia",
@@ -90,6 +99,10 @@
       ],
       "habitual": {
         "tipo": 600,
+        "limite_euros": 150000
+      },
+      "joven": {
+        "tipo": 350,
         "limite_euros": 150000
       }
     },
@@ -120,6 +133,32 @@
         {
           "nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)",
           "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"
+        }
+      ]
+    },
+    {
+      "territorio": "valencia",
+      "desde": "2025-01-01",
+      "hasta": "2026-05-31",
+      "general": 1000,
+      "cobertura_maxima_euros": 1000000,
+      "fuentes": [
+        {
+          "nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202&p=20231230&tn=1#a13"
+        }
+      ]
+    },
+    {
+      "territorio": "valencia",
+      "desde": "2026-06-01",
+      "hasta": "2026-11-29",
+      "general": 900,
+      "cobertura_maxima_euros": 1000000,
+      "fuentes": [
+        {
+          "nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026",
+          "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"
         }
       ]
     }
