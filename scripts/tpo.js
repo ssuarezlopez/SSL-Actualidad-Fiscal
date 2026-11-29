@@ -1,7 +1,8 @@
 function toCents(value) {
+  const amount = value.trim().replace(/\s*€$/, "");
   const spanish = /^(\d{1,12}|\d{1,3}(?:\.\d{3}){1,3})(?:,(\d{0,2}))?$/;
   const decimalPoint = /^(\d{1,12})\.(\d{1,2})$/;
-  const parts = value.match(spanish) ?? value.match(decimalPoint);
+  const parts = amount.match(spanish) ?? amount.match(decimalPoint);
   if (!parts) {
     throw new Error("Introduce los importes con un máximo de dos decimales. Por ejemplo, 180.000,50.");
   }

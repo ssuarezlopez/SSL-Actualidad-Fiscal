@@ -139,9 +139,10 @@ summary {cursor: pointer; font-weight: 600}
 <script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid"}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}]}]}</script>
 <script>
 function toCents(value) {
+  const amount = value.trim().replace(/\s*€$/, "");
   const spanish = /^(\d{1,12}|\d{1,3}(?:\.\d{3}){1,3})(?:,(\d{0,2}))?$/;
   const decimalPoint = /^(\d{1,12})\.(\d{1,2})$/;
-  const parts = value.match(spanish) ?? value.match(decimalPoint);
+  const parts = amount.match(spanish) ?? amount.match(decimalPoint);
   if (!parts) {
     throw new Error("Introduce los importes con un máximo de dos decimales. Por ejemplo, 180.000,50.");
   }
