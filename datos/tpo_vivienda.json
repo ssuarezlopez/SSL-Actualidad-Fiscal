@@ -82,8 +82,16 @@
         {
           "nombre": "Ley andaluza 5/2021, artículo 41",
           "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"
+        },
+        {
+          "nombre": "Tipo reducido para vivienda habitual. Art. 43.1.a) de la Ley andaluza 5/2021",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-5"
         }
-      ]
+      ],
+      "habitual": {
+        "tipo": 600,
+        "limite_euros": 150000
+      }
     },
     {
       "territorio": "catalunya",

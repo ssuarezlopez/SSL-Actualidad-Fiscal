@@ -38,14 +38,6 @@ function rateQuota(base, rate) {
   return (base * BigInt(rate) + 5000n) / 10000n;
 }
 
-function calculateIgic(data, { date, amount }) {
-  const rule = data.reglas.find(item => item.desde <= date && date <= item.hasta);
-  if (!rule) throw new Error("La fecha queda fuera de la cobertura verificada del IGIC.");
-  const base = toCents(amount);
-  const quota = rateQuota(base, rule.tipo);
-  return { rule, base, quota, total: base + quota };
-}
-
 function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles" }) {
   const rule = data.reglas.find(item => item.territorio === territory
     && (item.operacion ?? "inmuebles") === operation
@@ -60,7 +52,7 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
   const base = [priceCents, declaredCents, valuationCents].reduce((a, b) => a > b ? a : b);
   const reduced = habitual && rule.habitual;
   if (habitual && !rule.habitual) {
-    throw new Error("Este supuesto de vivienda habitual solo está disponible para Canarias.");
+    throw new Error("Este supuesto de vivienda habitual no está disponible para el territorio y la fecha indicados.");
   }
   const rate = reduced && base <= BigInt(reduced.limite_euros) * 100n ? reduced.tipo : rule.general;
   const quota = rateQuota(base, rate);
@@ -84,7 +76,7 @@ if (typeof document !== "undefined") {
     field.value = formatCents(toCents(value));
   }
 
-  for (const field of [...amounts, document.querySelector("#igic-form").elements.amount]) {
+  for (const field of document.querySelectorAll("[inputmode=decimal]")) {
     field.addEventListener("input", event => {
       field.setCustomValidity("");
       if (/^insertFrom/.test(event.inputType ?? "")) {
@@ -120,12 +112,16 @@ if (typeof document !== "undefined") {
   function refresh() {
     const isMovable = territory.value === "catalunya";
     const canaryOption = scenario.options[1];
-    canaryOption.disabled = territory.value !== "canarias";
+    canaryOption.disabled = !["canarias", "andalucia"].includes(territory.value);
+    canaryOption.textContent = territory.value === "andalucia"
+      ? "Andalucía · Vivienda habitual, supuesto general del 6 %"
+      : "Canarias · Vivienda habitual sin otra vivienda";
     scenario.options[0].disabled = isMovable;
     scenario.options[2].disabled = !isMovable;
     if (scenario.selectedOptions[0].disabled) scenario.value = isMovable ? "muebles" : "general";
     form.elements.valuationKind.disabled = isMovable;
     document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
+    document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
     document.querySelector("#valuation-kind").hidden = isMovable;
     document.querySelector("#territory-label").textContent = isMovable
       ? "Comunidad de residencia habitual del comprador"
@@ -162,7 +158,7 @@ if (typeof document !== "undefined") {
       output.append(summary, calculation);
       if (scenario.value === "habitual") {
         const limit = document.createElement("p");
-        limit.textContent = `Límite de base del 5 % para esta fecha: ${money(BigInt(result.rule.habitual.limite_euros) * 100n)}.`;
+        limit.textContent = `Límite para el tipo reducido del ${percent.format(result.rule.habitual.tipo / 10000)}: ${money(BigInt(result.rule.habitual.limite_euros) * 100n)}.`;
         output.append(limit);
       }
       const sources = document.createElement("ul");
@@ -182,31 +178,6 @@ if (typeof document !== "undefined") {
   refresh();
   form.hidden = false;
 
-  const igicForm = document.querySelector("#igic-form");
-  const igicData = JSON.parse(document.querySelector("#igic-data").textContent);
-  const igicOutput = document.querySelector("#igic-result");
-  igicForm.addEventListener("input", () => igicOutput.replaceChildren());
-  igicForm.addEventListener("submit", event => {
-    event.preventDefault();
-    igicOutput.replaceChildren();
-    try {
-      finishAmount(igicForm.elements.amount);
-      const date = igicForm.elements.devengo.value;
-      const { rule, base, quota, total } = calculateIgic(igicData, {
-        date,
-        amount: igicForm.elements.amount.value.trim()
-      });
-      const summary = document.createElement("p");
-      summary.textContent = `Canarias · ${date.split("-").reverse().join("/")} · Base ${money(base)} × ${percent.format(rule.tipo / 10000)} = ${money(quota)} de IGIC. Total ${money(total)}.`;
-      const source = document.createElement("a");
-      source.href = rule.url;
-      source.textContent = rule.norma;
-      igicOutput.append(summary, source);
-    } catch (error) {
-      igicOutput.textContent = error.message;
-    }
-  });
-  igicForm.hidden = false;
 }
 
-if (typeof module !== "undefined") module.exports = { calculateTpo, calculateIgic, formatCents, groupWhileEditing, toCents };
+if (typeof module !== "undefined") module.exports = { calculateTpo, formatCents, groupWhileEditing, toCents };

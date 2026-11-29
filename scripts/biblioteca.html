@@ -23,10 +23,13 @@ nav {display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.15rem 0}
 .catalog a {font-weight: 650}
 .form-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; margin: 1rem 0}
 button {font: inherit; font-weight: 650; background: #634b31; color: white; border: 0; padding: .6rem 1rem; border-radius: .3rem; cursor: pointer}
-#tpo-result:not(:empty), #igic-result:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
+#tpo-result:not(:empty), #irpf-form output:not(:empty), #isd-form output:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
 .filters[hidden] {display: none}
 label {display: grid; gap: .3rem; font-weight: 600}
 label[hidden] {display: none}
+output {display: block}
+.check {display: flex; align-items: start; margin: .5rem 0}
+.check input {width: auto}
 input, select {box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #817361; border-radius: .3rem; background: white; color: inherit; font: inherit}
 article {margin: 1rem 0; padding: clamp(1rem, 4vw, 2rem); border-top: .24rem solid #a8906f; background: #fff}
 .category, dt {font-weight: 700}
@@ -52,7 +55,8 @@ summary {cursor: pointer; font-weight: 600}
     <a href="#informes">Informes</a>
     <a href="#codigos-boe">Códigos del BOE</a>
     <a href="#tpo">Simulador TPO</a>
-    <a href="#igic">Simulador IGIC</a>
+    <a href="#irpf">Simulador IRPF</a>
+    <a href="#isd">Sucesiones y Donaciones</a>
   </nav>
   <h2 id="novedades">Novedades tributarias</h2>
   <div class="filters" hidden>
@@ -111,33 +115,68 @@ summary {cursor: pointer; font-weight: 600}
         </label>
       </div>
       <p class="metadata" id="habitual-note">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
+      <p class="metadata" id="andalucia-note" hidden>El supuesto de vivienda habitual aplica el 6 % si el valor no supera 150.000 €. Este cálculo no incorpora otros tipos reducidos por circunstancias personales.</p>
       <button type="submit">Calcular cuota</button>
       <div id="tpo-result" role="status"></div>
     </form>
   </section>
-  <section class="panel" aria-labelledby="igic">
-    <h2 id="igic">IGIC · Operaciones interiores al tipo general</h2>
-    <p>Canarias · Devengos entre el 01/01/2025 y el 29/11/2026.</p>
-    <p class="metadata">Introduce la base de una entrega de bienes o prestación de servicios localizada en Canarias, sujeta y no exenta a la que corresponda el tipo general. El resultado muestra el IGIC repercutido y el total. Quedan fuera los tipos especiales, las importaciones y las liquidaciones periódicas.</p>
-    <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
-    <form id="igic-form" autocomplete="off" hidden>
+  <section class="panel" aria-labelledby="irpf">
+    <h2 id="irpf">IRPF · Cuota íntegra sobre la base general</h2>
+    <p class="metadata">Canarias (2024 y 2025) y Comunidad de Madrid (2025). Introduce la base liquidable general y la parte de cada mínimo personal y familiar imputable a dicha base. El cálculo ordinario no incluye la base del ahorro, anualidades por alimentos, rentas exentas con progresividad, deducciones ni retenciones.</p>
+    <form id="irpf-form" autocomplete="off" hidden>
       <div class="form-grid">
-        <label>Fecha de devengo
-          <input name="devengo" type="date" min="2025-01-01" max="2026-11-29" required>
+        <label>Comunidad de residencia
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option></select>
         </label>
-        <label>Base imponible en euros
-          <input name="amount" inputmode="decimal" placeholder="Ej. 1.000,00" required>
+        <label>Ejercicio fiscal <select name="year" required></select></label>
+        <label>Base liquidable general en euros <input name="base" inputmode="decimal" placeholder="Ej. 30.000,00" required></label>
+        <label>Parte del mínimo estatal imputable a la base general <input name="stateMinimum" inputmode="decimal" required></label>
+        <label>Parte del mínimo autonómico imputable a la base general <input name="regionalMinimum" inputmode="decimal" required></label>
+      </div>
+      <button type="submit">Calcular cuota general</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escalas del ejercicio</a></p>
+  </section>
+  <section class="panel" aria-labelledby="isd">
+    <h2 id="isd">Sucesiones y Donaciones · Bonificación en Canarias</h2>
+    <p class="metadata">Para adquisiciones a las que resulte aplicable la normativa canaria. Introduce la cuota tributaria ya calculada, antes de esta bonificación. Cobertura entre el 06/09/2023 y el 29/11/2026. Las donaciones con reglas especiales, incluidos seguros y la excepción por fallecimiento, quedan fuera de este cálculo.</p>
+    <form id="isd-form" autocomplete="off" hidden>
+      <div class="form-grid">
+        <label>Adquisición
+          <select name="operation"><option value="herencia">Herencia</option><option value="donacion">Donación ordinaria</option></select>
+        </label>
+        <label>Fecha de devengo
+          <input name="date" type="date" min="2023-09-06" max="2026-11-29" required>
+        </label>
+        <label>Grupo de parentesco
+          <select name="group" required>
+            <option value="">Selecciona el grupo</option>
+            <option>I</option><option>II</option><option>III</option><option>IV</option>
+          </select>
+        </label>
+        <label>Cuota tributaria previa en euros
+          <input name="quota" inputmode="decimal" placeholder="Ej. 10.000,00" required>
         </label>
       </div>
-      <button type="submit">Calcular IGIC</button>
-      <div id="igic-result" role="status"></div>
+      <fieldset hidden>
+        <legend>Requisitos de la donación ordinaria</legend>
+        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público.</label>
+        <label class="check"><input type="checkbox" name="previousBonus"> Hubo una adquisición inter vivos beneficiada por esta bonificación en los tres años anteriores.</label>
+      </fieldset>
+      <button type="submit">Calcular bonificación</button>
+      <output aria-live="polite"></output>
     </form>
+    <p><a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a></p>
   </section>
 </main>
-<script type="application/json" id="igic-data">{{igicdatos}}</script>
+<script type="application/json" id="irpf-data">{{irpfdatos}}</script>
 <script type="application/json" id="tpo-data">{{tpodatos}}</script>
 <script>
 {{tposcript}}
+</script>
+<script>
+{{otrossimuladores}}
 </script>
 <script>
 const search = document.querySelector("#search");
