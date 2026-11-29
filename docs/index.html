@@ -108,13 +108,13 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="tpo">
     <h2 id="tpo">Simulador de TPO</h2>
-    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña y Galicia desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia, Castilla-La Mancha y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña y Galicia desde 2025. Cobertura hasta el 29/11/2026.</p>
     <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones ordinarias entre particulares y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label><span id="territory-label">Comunidad donde está la vivienda</span>
-          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="catalunya">Cataluña</option><option value="valencia">Comunitat Valenciana</option><option value="galicia">Galicia</option></select>
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="catalunya">Cataluña</option><option value="valencia">Comunitat Valenciana</option><option value="galicia">Galicia</option><option value="castilla-la-mancha">Castilla-La Mancha</option></select>
         </label>
         <label>Fecha de devengo
           <input name="devengo" type="date" min="2022-01-01" max="2026-11-29" required>
@@ -174,7 +174,7 @@ summary {cursor: pointer; font-weight: 600}
       <details>
         <summary>Estimar la cuota diferencial</summary>
         <label class="check"><input type="checkbox" name="estimateDifferential"> Incluir deducciones aplicables y pagos a cuenta</label>
-        <p class="metadata">Introduce las deducciones ya calculadas, respetando su reparto y límites. Quedan fuera los incrementos por regularización y los ajustes posteriores a la cuota diferencial, como maternidad.</p>
+        <p class="metadata">Introduce las deducciones ya calculadas, respetando su reparto y límites. Quedan fuera los incrementos por regularización. Para estimar también maternidad, activa su cálculo debajo.</p>
         <div class="form-grid">
           <label>Deducciones imputadas a la cuota estatal <input name="stateDeductions" inputmode="decimal" placeholder="0,00"></label>
           <label>Deducciones imputadas a la cuota autonómica <input name="regionalDeductions" inputmode="decimal" placeholder="0,00"></label>
@@ -183,6 +183,17 @@ summary {cursor: pointer; font-weight: 600}
           <label>Pagos fraccionados <input name="instalments" inputmode="decimal" placeholder="0,00"></label>
         </div>
         <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a79">Ley del IRPF · Artículo 79</a>
+      </details>
+      <details>
+        <summary>Deducción por maternidad para un hijo</summary>
+        <label class="check"><input type="checkbox" name="estimateMaternity"> Calcular el resultado tras la deducción por maternidad</label>
+        <p class="metadata">Rellena los pagos a cuenta y las deducciones aplicables en el apartado anterior para estimar el resultado. Introduce los meses con derecho de un solo hijo, sin prorrateos entre beneficiarios. El cálculo excluye los gastos de guardería y otras deducciones posteriores a la cuota diferencial.</p>
+        <div class="form-grid">
+          <label>Meses con derecho <input name="maternityMonths" type="number" min="0" max="12" step="1" placeholder="0"></label>
+          <label>Abono anticipado ya percibido <input name="maternityAdvance" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="maternityIncrease"> Corresponde el incremento de 150 € por alta posterior al nacimiento y alcanzar 30 días de cotización en un mes con derecho.</label>
+        <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a81">Ley del IRPF · Artículo 81</a> · <a href="https://sede.agenciatributaria.gob.es/Sede/ciudadanos-familias-personas-discapacidad/deducciones-relacionadas-hijos-descendientes/deduccion-maternidad/importe-deduccion.html">AEAT · Cuantía y requisitos</a>
       </details>
       <button type="submit">Calcular IRPF</button>
       <output aria-live="polite"></output>
@@ -227,6 +238,17 @@ summary {cursor: pointer; font-weight: 600}
         <label>Grado de discapacidad reconocido (%)
           <input name="disability" type="number" min="0" max="100" step="1" value="0" required>
         </label>
+        <label>Valor individual incluido en la base de la vivienda habitual heredada
+          <input name="inheritedHome" inputmode="decimal" placeholder="0,00">
+          <span class="metadata">Indícalo solo si la vivienda radica en Canarias, se cumple el mantenimiento de cinco años y eres cónyuge, descendiente o adoptado, o colateral del grupo III mayor de 65 años con convivencia acreditada de al menos dos años anteriores al fallecimiento.</span>
+        </label>
+        <label>Valor conjunto de esa vivienda (máximo cubierto: 200.000 €)
+          <input name="totalHome" inputmode="decimal" placeholder="0,00">
+        </label>
+        <label>Seguro de vida elegible ya incluido en la base
+          <input name="lifeInsurance" inputmode="decimal" placeholder="0,00">
+          <span class="metadata">Usa el importe conjunto con derecho a reducción por parentesco con el contratante o asegurado, según corresponda, y sin aplicar un régimen transitorio.</span>
+        </label>
         <label>Otras reducciones compatibles ya calculadas
           <input name="otherReductions" inputmode="decimal" placeholder="0,00">
         </label>
@@ -249,12 +271,12 @@ summary {cursor: pointer; font-weight: 600}
       <button type="submit">Calcular Sucesiones o Donaciones</button>
       <output aria-live="polite"></output>
     </form>
-    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a> · <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a20">Canarias · Reducciones, arts. 20, 20 bis, 20 ter y 26 ter</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a> · <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a20">Canarias · Reducciones, arts. 20, 20 bis, 20 ter, 21, 22 ter y 26 ter</a></p>
   </section>
 </main>
 <script type="application/json" id="isd-data">{"tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10500, 16676, 21000], [402077098, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}</script>
 <script type="application/json" id="irpf-data">{"estatal": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250], [30000000, 6295075, 2450]], "ahorro": {"tramos": [[0, 0, 950], [600000, 57000, 1050], [5000000, 519000, 1150], [20000000, 2244000, 1350]], "ultimo": {"2024": [30000000, 3594000, 1400], "2025": [30000000, 3594000, 1500]}}, "autonomicas": {"canarias": {"2024": [[0, 0, 900], [1346500, 121185, 1150], [1902200, 185091, 1400], [3518500, 411373, 1850], [5638200, 803517, 2350], [9135000, 1625265, 2500], [12120000, 2371515, 2600]], "2025": [[0, 0, 900], [1374800, 123732, 1150], [1942200, 188983, 1400], [3592400, 420011, 1850], [5756600, 820388, 2350], [9326800, 1659385, 2500], [12374500, 2421310, 2600]]}, "madrid": {"2025": [[0, 0, 850], [1336222, 113579, 1070], [1900463, 173953, 1280], [3542568, 384142, 1740], [5732040, 765110, 2050]]}}}</script>
-<script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid", "andalucia": "Andalucía", "catalunya": "Cataluña", "valencia": "Comunitat Valenciana", "galicia": "Galicia"}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}, {"nombre": "Bonificación por adquisición de vivienda habitual. Art. 30 bis del Decreto Legislativo 1/2010", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30bis"}], "habitual": {"bonificacion": 1000, "limite_euros": 250000}}, {"territorio": "andalucia", "desde": "2022-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "Art. 41 de la Ley andaluza 5/2021 y guía de la Agencia Tributaria de Andalucía", "url": "https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-transmisiones-actos/autoliquidar.html"}, {"nombre": "Ley andaluza 5/2021, artículo 41", "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"}, {"nombre": "Tipo reducido para vivienda habitual. Art. 43.1.a) de la Ley andaluza 5/2021", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-5"}], "habitual": {"tipo": 600, "limite_euros": 150000}, "joven": {"tipo": 350, "limite_euros": 150000}}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2025-06-26", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.c), redacción original", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-06-27", "hasta": "2026-11-29", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.3", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)", "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"}]}, {"territorio": "valencia", "desde": "2025-01-01", "hasta": "2026-05-31", "general": 1000, "cobertura_maxima_euros": 1000000, "fuentes": [{"nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202&p=20231230&tn=1#a13"}]}, {"territorio": "valencia", "desde": "2026-06-01", "hasta": "2026-11-29", "general": 900, "cobertura_maxima_euros": 1000000, "fuentes": [{"nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"}]}, {"territorio": "galicia", "operacion": "inmuebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.1", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "galicia", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.2", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}], "fuentes_muebles": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión para bienes muebles. Art. 33.2.C.3.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}]}</script>
+<script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid", "andalucia": "Andalucía", "catalunya": "Cataluña", "valencia": "Comunitat Valenciana", "galicia": "Galicia", "castilla-la-mancha": "Castilla-La Mancha"}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}, {"nombre": "Bonificación por adquisición de vivienda habitual. Art. 30 bis del Decreto Legislativo 1/2010", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30bis"}], "habitual": {"bonificacion": 1000, "limite_euros": 250000}}, {"territorio": "andalucia", "desde": "2022-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "Art. 41 de la Ley andaluza 5/2021 y guía de la Agencia Tributaria de Andalucía", "url": "https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-transmisiones-actos/autoliquidar.html"}, {"nombre": "Ley andaluza 5/2021, artículo 41", "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"}, {"nombre": "Tipo reducido para vivienda habitual. Art. 43.1.a) de la Ley andaluza 5/2021", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-5"}], "habitual": {"tipo": 600, "limite_euros": 150000}, "joven": {"tipo": 350, "limite_euros": 150000}}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2025-06-26", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.c), redacción original", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-06-27", "hasta": "2026-11-29", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.3", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)", "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"}]}, {"territorio": "valencia", "desde": "2025-01-01", "hasta": "2026-05-31", "general": 1000, "cobertura_maxima_euros": 1000000, "fuentes": [{"nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202&p=20231230&tn=1#a13"}]}, {"territorio": "valencia", "desde": "2026-06-01", "hasta": "2026-11-29", "general": 900, "cobertura_maxima_euros": 1000000, "fuentes": [{"nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"}]}, {"territorio": "galicia", "operacion": "inmuebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.1", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "galicia", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.2", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "castilla-la-mancha", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 900, "fuentes": [{"nombre": "Ley 8/2013 de Castilla-La Mancha, artículo 19.1, tipo general", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=1#a19"}]}], "fuentes_muebles": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión para bienes muebles. Art. 33.2.C.3.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}]}</script>
 <script>
 function toCents(value) {
   const amount = value.trim().replace(/\s*€$/, "");
@@ -487,14 +509,26 @@ function calculateIrpfDifferential({ state, regional, stateDeductions, regionalD
   return { net, payments, differential: net - international - payments };
 }
 
+function calculateMaternity({ maternityMonths, maternityIncrease, maternityAdvance }) {
+  const months = Number(maternityMonths || "0");
+  if (!Number.isInteger(months) || months < 0 || months > 12 || (maternityIncrease && months === 0)) {
+    throw new Error("Introduce entre 0 y 12 meses con derecho. El incremento exige al menos un mes.");
+  }
+  const gross = BigInt(months) * 10000n + (maternityIncrease ? 15000n : 0n);
+  const advance = toCents(maternityAdvance || "0");
+  return { gross, advance, difference: gross - advance };
+}
+
 function calculateIsdReductions({ operation, group, relation, age, disability, grossBase,
-  otherReductions, housingDonation, publicDocument }) {
+  otherReductions, housingDonation, publicDocument, inheritedHome, totalHome, lifeInsurance }) {
   const base = toCents(grossBase);
   const other = toCents(otherReductions || "0");
   const years = Number(age);
   let kinship = 0n;
   let personal = 0n;
   let housing = 0n;
+  let homeInheritance = 0n;
+  let insurance = 0n;
   if (operation === "herencia") {
     const degree = Number(disability);
     if (!age || !Number.isInteger(years) || years < 0 || years > 130
@@ -517,6 +551,23 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
     const disabilityReduction = degree >= 65 ? 40000000n : degree >= 33 ? 7200000n : 0n;
     const ageReduction = years >= 75 ? 12500000n : 0n;
     personal = disabilityReduction > ageReduction ? disabilityReduction : ageReduction;
+    const homePart = toCents(inheritedHome || "0");
+    if (homePart > 0n) {
+      const total = toCents(totalHome || "0");
+      const eligibleHome = group === "I" || (group === "II" && relation !== "ascendant")
+        || (group === "III" && years > 65);
+      if (!eligibleHome || homePart > total || total > 20000000n || homePart > base) {
+        throw new Error("Comprueba el parentesco, el valor individual incluido en la base y el valor conjunto de la vivienda, hasta 200.000 € en este caso.");
+      }
+      homeInheritance = rateQuota(homePart, 9900);
+    }
+    const insuranceAmount = toCents(lifeInsurance || "0");
+    if (insuranceAmount > 0n) {
+      if (!["I","II"].includes(group) || homePart + insuranceAmount > base) {
+        throw new Error("Comprueba el parentesco y los importes de vivienda y seguro incluidos en tu base imponible.");
+      }
+      insurance = insuranceAmount > 2315000n ? 2315000n : insuranceAmount;
+    }
   } else if (housingDonation) {
     if (!age || !Number.isInteger(years) || years < 0 || years >= 35
         || !["I","II"].includes(group) || !publicDocument || base > 2404000n) {
@@ -525,9 +576,9 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
     housing = rateQuota(base, 8500);
   }
 
-  const deductions = kinship + personal + housing + other;
+  const deductions = kinship + personal + housing + homeInheritance + insurance + other;
   const liquid = deductions >= base ? 0n : base - deductions;
-  return { kinship, personal, housing, other, liquid };
+  return { kinship, personal, housing, homeInheritance, insurance, other, liquid };
 }
 
 function calculateIsdFromBase(data, inputs) {
@@ -603,13 +654,21 @@ if (typeof document !== "undefined") {
     const savings = calculateIrpfSavings(irpfData, inputs);
     const total = general.state + general.regional + savings.state + savings.regional;
     const result = `Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
-    if (!fields.has("estimateDifferential")) return result;
+    if (!fields.has("estimateDifferential") && !fields.has("estimateMaternity")) return result;
     const { net, payments, differential } = calculateIrpfDifferential({
       ...inputs, state: general.state + savings.state, regional: general.regional + savings.regional
     });
     const balance = differential === 0n ? "Sin diferencia" : differential < 0n
       ? `A devolver ${euros(-differential)}` : `A ingresar ${euros(differential)}`;
-    return `${result} | Cuota líquida ${euros(net)} · Pagos a cuenta ${euros(payments)} · Cuota diferencial estimada: ${balance}`;
+    const estimate = `${result} | Cuota líquida ${euros(net)} · Pagos a cuenta ${euros(payments)} · Cuota diferencial estimada: ${balance}`;
+    if (!fields.has("estimateMaternity")) return estimate;
+    const { gross, advance, difference } = calculateMaternity({
+      ...inputs, maternityIncrease: fields.has("maternityIncrease")
+    });
+    const final = differential - difference;
+    const adjusted = final === 0n ? "Sin diferencia" : final < 0n
+      ? `A devolver ${euros(-final)}` : `A ingresar ${euros(final)}`;
+    return `${estimate} | Maternidad ${euros(gross)} · Anticipos ${euros(advance)} · Resultado tras maternidad: ${adjusted}`;
   });
   function updateYears() {
     const years = irpf.elements.year;
@@ -642,7 +701,7 @@ if (typeof document !== "undefined") {
       ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
       : "";
     const breakdown = reductions
-      ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
+      ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Vivienda heredada ${euros(reductions.homeInheritance)} · Seguro de vida ${euros(reductions.insurance)} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
       : "";
     return `${breakdown}${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
   });
@@ -660,6 +719,9 @@ if (typeof document !== "undefined") {
       disability: gross && inheritance,
       relation: gross && inheritance && group.value === "II",
       otherReductions: gross,
+      inheritedHome: gross && inheritance,
+      totalHome: gross && inheritance,
+      lifeInsurance: gross && inheritance,
       housingDonation: gross && !inheritance
     };
     for (const [name, enabled] of Object.entries(availability)) {
@@ -675,7 +737,7 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { calculateIrpfGeneral, calculateIrpfSavings, calculateIsdBonus, calculateIsdFromBase };
+  module.exports = { calculateIrpfGeneral, calculateIrpfSavings, calculateIsdBonus, calculateIsdFromBase, calculateMaternity };
 }
 
 </script>
