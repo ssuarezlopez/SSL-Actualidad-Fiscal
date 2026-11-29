@@ -1,9 +1,36 @@
 function toCents(value) {
-  if (!/^\d{1,12}(?:[.,]\d{1,2})?$/.test(value)) {
-    throw new Error("Introduce los importes sin separador de miles y con un máximo de dos decimales.");
+  const spanish = /^(\d{1,12}|\d{1,3}(?:\.\d{3}){1,3})(?:,(\d{0,2}))?$/;
+  const decimalPoint = /^(\d{1,12})\.(\d{1,2})$/;
+  const parts = value.match(spanish) ?? value.match(decimalPoint);
+  if (!parts) {
+    throw new Error("Introduce los importes con un máximo de dos decimales. Por ejemplo, 180.000,50.");
   }
-  const [euros, cents = ""] = value.replace(",", ".").split(".");
-  return BigInt(euros) * 100n + BigInt(cents.padEnd(2, "0"));
+  const [, euros, cents = ""] = parts;
+  return BigInt(euros.replaceAll(".", "")) * 100n + BigInt(cents.padEnd(2, "0"));
+}
+
+function groupDigits(digits) {
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function formatCents(cents) {
+  return `${groupDigits(String(cents / 100n))},${String(cents % 100n).padStart(2, "0")}`;
+}
+
+function groupWhileEditing(value, caret) {
+  const plain = value.replaceAll(".", "");
+  if (!/^\d{1,12}(?:,\d{0,2})?$/.test(plain)) return { value, caret };
+  const [euros, cents] = plain.split(",");
+  const grouped = groupDigits(euros);
+  const formatted = cents === undefined ? grouped : `${grouped},${cents}`;
+  const beforeCaret = value.slice(0, caret).replaceAll(".", "").length;
+  let position = 0;
+  let characters = 0;
+  while (characters < beforeCaret) {
+    if (formatted[position] !== ".") characters += 1;
+    position += 1;
+  }
+  return { value: formatted, caret: position };
 }
 
 function calculateTpo(data, { territory, date, price, declared, valuation, habitual }) {
@@ -32,10 +59,49 @@ if (typeof document !== "undefined") {
   const output = document.querySelector("#tpo-result");
   const territory = form.elements.territory;
   const scenario = form.elements.scenario;
+  const amounts = [form.elements.price, form.elements.declared, form.elements.valuation];
   const valuationLabel = document.querySelector("#valuation-label");
-  const euros = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
   const percent = new Intl.NumberFormat("es-ES", { style: "percent", maximumFractionDigits: 2 });
-  const money = cents => euros.format(Number(cents) / 100);
+  const money = cents => `${formatCents(cents)}\u00a0€`;
+
+  function finishAmount(field) {
+    const value = field.value.trim();
+    if (value === "") return;
+    field.value = formatCents(toCents(value));
+  }
+
+  for (const field of amounts) {
+    field.addEventListener("input", event => {
+      field.setCustomValidity("");
+      if (/^insertFrom/.test(event.inputType ?? "")) {
+        try {
+          finishAmount(field);
+        } catch (error) {
+          field.setCustomValidity(error.message);
+        }
+        return;
+      }
+      if (event.data === "." && !field.value.includes(",")) {
+        const index = field.selectionStart - 1;
+        field.setRangeText(",", index, index + 1, "end");
+      }
+      const result = groupWhileEditing(field.value, field.selectionStart);
+      if (field.value !== result.value) {
+        field.value = result.value;
+        const skippedSeparator = event.inputType === "deleteContentForward" && result.value[result.caret] === ".";
+        const caret = result.caret + Number(skippedSeparator);
+        field.setSelectionRange(caret, caret);
+      }
+    });
+    field.addEventListener("blur", () => {
+      try {
+        finishAmount(field);
+        field.setCustomValidity("");
+      } catch (error) {
+        field.setCustomValidity(error.message);
+      }
+    });
+  }
 
   function refresh() {
     const canaryOption = scenario.options[1];
@@ -55,6 +121,7 @@ if (typeof document !== "undefined") {
     event.preventDefault();
     output.replaceChildren();
     try {
+      amounts.forEach(finishAmount);
       const date = form.elements.devengo.value;
       const result = calculateTpo(data, {
         territory: territory.value, date,
@@ -70,7 +137,7 @@ if (typeof document !== "undefined") {
       output.append(summary, calculation);
       if (scenario.value === "habitual") {
         const limit = document.createElement("p");
-        limit.textContent = `Límite de base del 5 % para esta fecha: ${euros.format(result.rule.habitual.limite_euros)}.`;
+        limit.textContent = `Límite de base del 5 % para esta fecha: ${money(BigInt(result.rule.habitual.limite_euros) * 100n)}.`;
         output.append(limit);
       }
       const sources = document.createElement("ul");
@@ -91,4 +158,4 @@ if (typeof document !== "undefined") {
   form.hidden = false;
 }
 
-if (typeof module !== "undefined") module.exports = { calculateTpo };
+if (typeof module !== "undefined") module.exports = { calculateTpo, formatCents, groupWhileEditing, toCents };
