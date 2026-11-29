@@ -80,7 +80,7 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="tpo">
     <h2 id="tpo">Simulador de TPO</h2>
-    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña y Galicia desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña, Galicia y Madrid desde 2025. Cobertura hasta el 29/11/2026.</p>
     <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones ordinarias entre particulares y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
@@ -118,6 +118,7 @@ summary {cursor: pointer; font-weight: 600}
       <p class="metadata" id="habitual-note">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
       <p class="metadata" id="andalucia-note" hidden>El supuesto de vivienda habitual aplica el 6 % si el valor no supera 150.000 €. El 3,5 % exige ser menor de 35 años en el devengo y destinar el inmueble a vivienda habitual.</p>
       <p class="metadata" id="madrid-note" hidden>La bonificación general del 10 % exige comprador persona física, vivienda habitual y valor de hasta 250.000 €. Este supuesto excluye el tipo de familias numerosas y la bonificación del 100 % para jóvenes en determinados municipios.</p>
+      <p class="metadata" id="madrid-movable-note" hidden>En Madrid se aplica el 4 % y, si el valor de mercado es inferior a 500 €, una bonificación del 100 % en la compra para uso particular de una persona física.</p>
       <button type="submit">Calcular cuota</button>
       <div id="tpo-result" role="status"></div>
     </form>
@@ -178,10 +179,15 @@ summary {cursor: pointer; font-weight: 600}
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala del ahorro, arts. 66 y 76</a></p>
   </section>
   <section class="panel" aria-labelledby="isd">
-    <h2 id="isd">Sucesiones y Donaciones · Cálculo en Canarias</h2>
-    <p class="metadata">Para adquisiciones a las que resulte aplicable la normativa canaria. Calcula desde la base imponible, la base liquidable o una cuota tributaria previa. Desde la base imponible incorpora las reducciones canarias por parentesco, edad o discapacidad en herencias y el supuesto acotado de donación dineraria para primera vivienda. Introduce el patrimonio preexistente ya valorado fiscalmente. Quedan fuera acumulaciones de adquisiciones y casos internacionales. Cobertura entre el 06/09/2023 y el 29/11/2026. Las donaciones con reglas especiales, incluidos seguros y la excepción por fallecimiento, quedan fuera de este cálculo.</p>
+    <h2 id="isd">Sucesiones y Donaciones · Canarias y Madrid</h2>
+    <p class="metadata">Selecciona la normativa autonómica aplicable e introduce el patrimonio preexistente valorado fiscalmente si calculas desde la base. Quedan fuera las acumulaciones de adquisiciones, los casos internacionales y las donaciones con reglas especiales.</p>
+    <p class="metadata" id="isd-canarias-note">Canarias · Devengos del 06/09/2023 al 29/11/2026. Puedes partir de la base imponible, la base liquidable o una cuota tributaria previa. Desde la base imponible se calculan las reducciones canarias cubiertas por el formulario.</p>
+    <p class="metadata" id="isd-madrid-note" hidden>Madrid · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Se simulan donaciones de personas físicas. Para el grupo III se supone que la cuota introducida o calculada corresponde íntegramente a bienes declarados en plazo o, fuera de plazo, sin requerimiento previo.</p>
     <form id="isd-form" autocomplete="off" hidden>
       <div class="form-grid">
+        <label>Normativa autonómica aplicable
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option></select>
+        </label>
         <label>Adquisición
           <select name="operation"><option value="herencia">Herencia</option><option value="donacion">Donación ordinaria</option></select>
         </label>
@@ -194,6 +200,7 @@ summary {cursor: pointer; font-weight: 600}
             <option>I</option><option>II</option><option>III</option><option>IV</option>
           </select>
         </label>
+        <label class="check" hidden><input type="checkbox" name="consanguineous" disabled> Pariente colateral de segundo o tercer grado por consanguinidad.</label>
         <label>Punto de partida
           <select name="mode"><option value="base">Base liquidable</option><option value="gross">Base imponible antes de reducciones</option><option value="quota">Cuota tributaria ya calculada</option></select>
         </label>
@@ -241,7 +248,12 @@ summary {cursor: pointer; font-weight: 600}
       </div>
       <fieldset id="donation-conditions" hidden>
         <legend>Requisitos de la donación ordinaria</legend>
-        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público.</label>
+        <label>Base imponible de la donación antes de reducciones (Madrid)
+          <input name="taxableGift" inputmode="decimal" placeholder="Ej. 10.000,00" required disabled>
+        </label>
+        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público. Si se elevó a público un documento privado en Madrid, indica que se hizo dentro del plazo voluntario.</label>
+        <label class="check" hidden><input type="checkbox" name="privateDocumentAllowed" disabled> La donación consta en documento privado y su eficacia permite prescindir de documento público.</label>
+        <label class="check" hidden><input type="checkbox" name="fundsJustified" disabled> Si se dona dinero u otro activo del artículo 12 de la Ley del Impuesto sobre el Patrimonio, el origen de los fondos está justificado y consta en el documento de la donación. Marca también esta casilla si el requisito no es exigible.</label>
         <label class="check"><input type="checkbox" name="previousBonus"> Hubo una adquisición inter vivos beneficiada por esta bonificación en los tres años anteriores.</label>
         <label class="check"><input type="checkbox" name="housingDonation"> Donación dineraria única de ascendiente a descendiente o adoptado para adquirir la primera vivienda habitual. Se documenta en escritura pública con ese destino y se cumplen los requisitos del artículo 26 ter.</label>
       </fieldset>
@@ -249,6 +261,7 @@ summary {cursor: pointer; font-weight: 600}
       <output aria-live="polite"></output>
     </form>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a> · <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a20">Canarias · Reducciones, arts. 20, 20 bis, 20 ter, 21, 22 ter y 26 ter</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a23">Madrid · Tarifa, coeficientes y bonificaciones, arts. 23 a 25</a> · <a href="https://www.boe.es/eli/es-md/l/2022/10/24/7">Madrid · Ley 7/2022, redacción aplicable hasta el 30/06/2025</a> · <a href="https://www.boe.es/eli/es-md/l/2025/06/25/2">Madrid · Ley 2/2025, aplicable desde el 01/07/2025</a></p>
   </section>
   <section class="panel" aria-labelledby="usufruct">
     <h2 id="usufruct">Sucesiones y Donaciones · Usufructo y nuda propiedad</h2>

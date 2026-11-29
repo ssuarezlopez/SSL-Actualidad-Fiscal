@@ -103,6 +103,9 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
 
 function calculateIsdFromBase(data, inputs) {
   const base = toCents(inputs.liquidBase);
+  if (inputs.territory === "madrid" && inputs.operation === "donacion" && base > toCents(inputs.taxableGift)) {
+    throw new Error("La base liquidable de la donación no puede superar su base imponible.");
+  }
   const assets = toCents(inputs.assets);
   const gross = applyScale(base, data.tarifa);
   const column = { I: 1, II: 1, III: 2, IV: 3 }[inputs.group];
@@ -138,15 +141,31 @@ function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regio
   };
 }
 
-function calculateIsdBonus({ operation, date, group, quota, publicDocument, previousBonus }) {
-  if (date < "2023-09-06" || date > "2026-11-29") {
+function calculateMadridIsdBonusRate({ operation, date, group, publicDocument, consanguineous,
+  taxableGift, privateDocumentAllowed, fundsJustified }) {
+  const newRules = date >= "2025-07-01";
+  const kinshipRate = ["I", "II"].includes(group) ? 9900
+    : group !== "III" ? 0 : newRules ? 5000 : consanguineous ? 2500 : 0;
+  if (operation === "herencia") return kinshipRate;
+
+  const taxable = toCents(taxableGift);
+  if (newRules && taxable <= 100000n) return 10000;
+  const validDocument = publicDocument || (newRules && taxable <= 1000000n && privateDocumentAllowed);
+  return validDocument && fundsJustified ? kinshipRate : 0;
+}
+
+function calculateIsdBonus(inputs) {
+  const { territory = "canarias", operation, date, group, quota, publicDocument, previousBonus } = inputs;
+  const startDate = territory === "madrid" ? "2025-01-01" : "2023-09-06";
+  if (date < startDate || date > "2026-11-29") {
     throw new Error("Fecha de devengo fuera de la cobertura verificada.");
   }
   const before = toCents(quota);
-  const eligible = operation === "herencia" ? ["I", "II", "III"].includes(group)
+  const canaryEligible = operation === "herencia" ? ["I", "II", "III"].includes(group)
     : ["I", "II"].includes(group) && publicDocument && !previousBonus;
-  const bonus = eligible ? rateQuota(before, 9990) : 0n;
-  return { eligible, bonus, after: before - bonus };
+  const rate = territory === "madrid" ? calculateMadridIsdBonusRate(inputs) : (canaryEligible ? 9990 : 0);
+  const bonus = rateQuota(before, rate);
+  return { eligible: rate > 0, rate, bonus, after: before - bonus };
 }
 
 function calculateUsufruct({ value, kind, years }) {
@@ -223,14 +242,17 @@ if (typeof document !== "undefined") {
       ...Object.fromEntries(fields),
       publicDocument: fields.has("publicDocument"),
       previousBonus: fields.has("previousBonus"),
-      housingDonation: fields.has("housingDonation")
+      housingDonation: fields.has("housingDonation"),
+      consanguineous: fields.has("consanguineous"),
+      privateDocumentAllowed: fields.has("privateDocumentAllowed"),
+      fundsJustified: fields.has("fundsJustified")
     };
     const fromBase = inputs.mode !== "quota";
     const reductions = inputs.mode === "gross" ? calculateIsdReductions(inputs) : null;
     if (reductions) inputs.liquidBase = formatCents(reductions.liquid);
-    const result = fromBase ? calculateIsdFromBase(isdData, inputs) : calculateIsdBonus(inputs);
-    const { eligible, bonus, after } = result;
-    const label = eligible ? "Bonificación del 99,9 %" : "Bonificación por parentesco no aplicable con los datos indicados";
+    const result = fromBase ? calculateIsdFromBase(isdData[inputs.territory], inputs) : calculateIsdBonus(inputs);
+    const { eligible, rate, bonus, after } = result;
+    const label = eligible ? `Bonificación del ${(rate / 100).toLocaleString("es-ES")} %` : "Sin bonificación con los datos indicados";
     const detail = fromBase
       ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
       : "";
@@ -240,9 +262,17 @@ if (typeof document !== "undefined") {
     return `${breakdown}${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
   });
   function updateIsdMode() {
-    const { mode, operation, group, housingDonation } = isd.elements;
+    const { mode, operation, group, housingDonation, territory, date } = isd.elements;
+    const madrid = territory.value === "madrid";
+    const newMadridRules = madrid && date.value >= "2025-07-01";
+    const grossOption = mode.querySelector('option[value="gross"]');
+    grossOption.disabled = madrid;
+    if (madrid && mode.value === "gross") mode.value = "base";
     const gross = mode.value === "gross";
     const inheritance = operation.value === "herencia";
+    date.min = madrid ? "2025-01-01" : "2023-09-06";
+    document.getElementById("isd-canarias-note").hidden = madrid;
+    document.getElementById("isd-madrid-note").hidden = !madrid;
     document.getElementById("donation-conditions").hidden = inheritance;
     const availability = {
       liquidBase: mode.value === "base",
@@ -256,7 +286,13 @@ if (typeof document !== "undefined") {
       inheritedHome: gross && inheritance,
       totalHome: gross && inheritance,
       lifeInsurance: gross && inheritance,
-      housingDonation: gross && !inheritance
+      housingDonation: gross && !inheritance,
+      previousBonus: !madrid && !inheritance,
+      publicDocument: !inheritance,
+      consanguineous: madrid && !newMadridRules && group.value === "III",
+      taxableGift: madrid && !inheritance,
+      privateDocumentAllowed: newMadridRules && !inheritance,
+      fundsJustified: madrid && !inheritance
     };
     for (const [name, enabled] of Object.entries(availability)) {
       const field = isd.elements[name];
@@ -264,7 +300,7 @@ if (typeof document !== "undefined") {
       field.closest("label").hidden = !enabled;
     }
   }
-  for (const name of ["mode", "operation", "group", "housingDonation"]) {
+  for (const name of ["mode", "operation", "group", "housingDonation", "territory", "date"]) {
     isd.elements[name].addEventListener("change", updateIsdMode);
   }
   updateIsdMode();

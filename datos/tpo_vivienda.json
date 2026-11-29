@@ -212,6 +212,24 @@
       ]
     },
     {
+      "territorio": "madrid",
+      "operacion": "muebles",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 400,
+      "bonificacion_valor_mercado_inferior_centimos": 50000,
+      "fuentes": [
+        {
+          "nombre": "Real Decreto Legislativo 1/1993, artículo 11.1.a), tipo general supletorio para bienes muebles",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"
+        },
+        {
+          "nombre": "Decreto Legislativo 1/2010 de la Comunidad de Madrid, artículo 30 ter",
+          "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30ter"
+        }
+      ]
+    },
+    {
       "territorio": "murcia",
       "desde": "2025-01-01",
       "hasta": "2025-07-24",
