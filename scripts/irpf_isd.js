@@ -15,6 +15,63 @@ function calculateIrpfSavings(data, { year, savingsBase, stateSavingsMinimum, re
   return { state: gross - applyScale(stateMin, scale), regional: gross - applyScale(regionalMin, scale) };
 }
 
+function calculateIrpfDifferential({ state, regional, stateDeductions, regionalDeductions,
+  internationalDeduction, withholding, instalments }) {
+  const stateDed = toCents(stateDeductions || "0");
+  const regionalDed = toCents(regionalDeductions || "0");
+  if (stateDed > state || regionalDed > regional) {
+    throw new Error("Comprueba las deducciones. No pueden superar la cuota íntegra de su tramo.");
+  }
+  const net = state - stateDed + regional - regionalDed;
+  const international = toCents(internationalDeduction || "0");
+  if (international > net) throw new Error("La deducción por doble imposición supera la cuota líquida.");
+  const payments = toCents(withholding || "0") + toCents(instalments || "0");
+  return { net, payments, differential: net - international - payments };
+}
+
+function calculateIsdReductions({ operation, group, relation, age, disability, grossBase,
+  otherReductions, housingDonation, publicDocument }) {
+  const base = toCents(grossBase);
+  const other = toCents(otherReductions || "0");
+  const years = Number(age);
+  let kinship = 0n;
+  let personal = 0n;
+  let housing = 0n;
+  if (operation === "herencia") {
+    const degree = Number(disability);
+    if (!age || !Number.isInteger(years) || years < 0 || years > 130
+        || !Number.isInteger(degree) || degree < 0 || degree > 100
+        || (group === "I" && years >= 21)) {
+      throw new Error("Comprueba la edad, el parentesco y el grado de discapacidad.");
+    }
+    const relatives = { spouse: 4040000n, child: 2312500n, descendant: 1850000n, ascendant: 1850000n };
+    if (group === "II" && (!Object.hasOwn(relatives, relation)
+        || (["child", "descendant"].includes(relation) && years < 21))) {
+      throw new Error("Selecciona el parentesco concreto del grupo II y comprueba la edad.");
+    }
+    if (group === "I") {
+      kinship = years < 10 ? 13865000n : years < 15 ? 9215000n : years < 18 ? 5765000n : 4040000n;
+    } else if (group === "II") {
+      kinship = relatives[relation];
+    } else if (group === "III") {
+      kinship = 930000n;
+    }
+    const disabilityReduction = degree >= 65 ? 40000000n : degree >= 33 ? 7200000n : 0n;
+    const ageReduction = years >= 75 ? 12500000n : 0n;
+    personal = disabilityReduction > ageReduction ? disabilityReduction : ageReduction;
+  } else if (housingDonation) {
+    if (!age || !Number.isInteger(years) || years < 0 || years >= 35
+        || !["I","II"].includes(group) || !publicDocument || base > 2404000n) {
+      throw new Error("Este supuesto exige un descendiente o adoptado menor de 35 años, escritura pública y una donación dineraria de hasta 24.040 €.");
+    }
+    housing = rateQuota(base, 8500);
+  }
+
+  const deductions = kinship + personal + housing + other;
+  const liquid = deductions >= base ? 0n : base - deductions;
+  return { kinship, personal, housing, other, liquid };
+}
+
 function calculateIsdFromBase(data, inputs) {
   const base = toCents(inputs.liquidBase);
   const assets = toCents(inputs.assets);
@@ -87,7 +144,14 @@ if (typeof document !== "undefined") {
     const general = calculateIrpfGeneral(irpfData, inputs);
     const savings = calculateIrpfSavings(irpfData, inputs);
     const total = general.state + general.regional + savings.state + savings.regional;
-    return `Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
+    const result = `Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
+    if (!fields.has("estimateDifferential")) return result;
+    const { net, payments, differential } = calculateIrpfDifferential({
+      ...inputs, state: general.state + savings.state, regional: general.regional + savings.regional
+    });
+    const balance = differential === 0n ? "Sin diferencia" : differential < 0n
+      ? `A devolver ${euros(-differential)}` : `A ingresar ${euros(differential)}`;
+    return `${result} | Cuota líquida ${euros(net)} · Pagos a cuenta ${euros(payments)} · Cuota diferencial estimada: ${balance}`;
   });
   function updateYears() {
     const years = irpf.elements.year;
@@ -107,30 +171,49 @@ if (typeof document !== "undefined") {
     const inputs = {
       ...Object.fromEntries(fields),
       publicDocument: fields.has("publicDocument"),
-      previousBonus: fields.has("previousBonus")
+      previousBonus: fields.has("previousBonus"),
+      housingDonation: fields.has("housingDonation")
     };
-    const fromBase = inputs.mode === "base";
+    const fromBase = inputs.mode !== "quota";
+    const reductions = inputs.mode === "gross" ? calculateIsdReductions(inputs) : null;
+    if (reductions) inputs.liquidBase = formatCents(reductions.liquid);
     const result = fromBase ? calculateIsdFromBase(isdData, inputs) : calculateIsdBonus(inputs);
     const { eligible, bonus, after } = result;
     const label = eligible ? "Bonificación del 99,9 %" : "Bonificación por parentesco no aplicable con los datos indicados";
     const detail = fromBase
       ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
       : "";
-    return `${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
+    const breakdown = reductions
+      ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
+      : "";
+    return `${breakdown}${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
   });
   function updateIsdMode() {
-    const fromBase = isd.elements.mode.value === "base";
-    for (const field of [isd.elements.liquidBase, isd.elements.assets, isd.elements.quota]) {
-      const enabled = field.name === "quota" ? !fromBase : fromBase;
+    const { mode, operation, group, housingDonation } = isd.elements;
+    const gross = mode.value === "gross";
+    const inheritance = operation.value === "herencia";
+    document.getElementById("donation-conditions").hidden = inheritance;
+    const availability = {
+      liquidBase: mode.value === "base",
+      assets: mode.value !== "quota",
+      quota: mode.value === "quota",
+      grossBase: gross,
+      age: gross && (inheritance || housingDonation.checked),
+      disability: gross && inheritance,
+      relation: gross && inheritance && group.value === "II",
+      otherReductions: gross,
+      housingDonation: gross && !inheritance
+    };
+    for (const [name, enabled] of Object.entries(availability)) {
+      const field = isd.elements[name];
       field.disabled = !enabled;
       field.closest("label").hidden = !enabled;
     }
   }
-  isd.elements.mode.addEventListener("change", updateIsdMode);
+  for (const name of ["mode", "operation", "group", "housingDonation"]) {
+    isd.elements[name].addEventListener("change", updateIsdMode);
+  }
   updateIsdMode();
-  const toggleDonation = () => { isd.querySelector("fieldset").hidden = isd.elements.operation.value !== "donacion"; };
-  isd.elements.operation.addEventListener("change", toggleDonation);
-  toggleDonation();
 }
 
 if (typeof module !== "undefined") {

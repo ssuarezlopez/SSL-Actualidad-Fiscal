@@ -19,8 +19,8 @@ El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026.
 
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
 El simulador de TPO incluye compraventas ordinarias de vivienda usada en
-Canarias, Madrid, Andalucía y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
-particulares en Cataluña bajo la tarifa TMV. La vivienda usada se calcula
+Canarias, Madrid, Andalucía, Galicia y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
+particulares en Cataluña y Galicia. La vivienda usada se calcula
 al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
 sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 % y el de menores de 35 años al 3,5 %. En Madrid incluye el supuesto general de bonificación de vivienda habitual del 10 %. Las fechas de cobertura figuran junto al formulario.
 
@@ -32,3 +32,5 @@ fuente. Genere de nuevo el HTML con `python3 scripts/compilar.py`. Los datos
 introducidos se calculan en el navegador y el simulador no los transmite.
 
 El IRPF calcula la cuota íntegra correspondiente a las bases liquidables general y del ahorro para Canarias (2024 y 2025) y Madrid (2025), a partir de las partes del mínimo imputables a cada base introducidas por el usuario. Sucesiones y Donaciones calcula tarifa, coeficiente multiplicador, corrección por salto y bonificación por parentesco en Canarias desde la base liquidable. También admite una cuota tributaria previa.
+
+Se admite una estimación de la cuota diferencial de IRPF con deducciones y pagos a cuenta ya determinados. En ISD se incorporan reducciones canarias por parentesco, edad o discapacidad en herencias y el supuesto de donación dineraria única para primera vivienda habitual hasta 24.040 €.

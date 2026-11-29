@@ -5,7 +5,8 @@
     "madrid": "Comunidad de Madrid",
     "andalucia": "Andalucía",
     "catalunya": "Cataluña",
-    "valencia": "Comunitat Valenciana"
+    "valencia": "Comunitat Valenciana",
+    "galicia": "Galicia"
   },
   "fuentes_comunes": [
     {
@@ -159,6 +160,40 @@
         {
           "nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026",
           "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"
+        }
+      ]
+    },
+    {
+      "territorio": "galicia",
+      "operacion": "inmuebles",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 800,
+      "fuentes": [
+        {
+          "nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.1",
+          "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"
+        },
+        {
+          "nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"
+        }
+      ]
+    },
+    {
+      "territorio": "galicia",
+      "operacion": "muebles",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 800,
+      "fuentes": [
+        {
+          "nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.2",
+          "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"
+        },
+        {
+          "nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"
         }
       ]
     }
