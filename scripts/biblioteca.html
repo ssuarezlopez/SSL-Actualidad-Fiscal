@@ -23,9 +23,10 @@ nav {display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.15rem 0}
 .catalog a {font-weight: 650}
 .form-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; margin: 1rem 0}
 button {font: inherit; font-weight: 650; background: #634b31; color: white; border: 0; padding: .6rem 1rem; border-radius: .3rem; cursor: pointer}
-#tpo-result:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
+#tpo-result:not(:empty), #igic-result:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
 .filters[hidden] {display: none}
 label {display: grid; gap: .3rem; font-weight: 600}
+label[hidden] {display: none}
 input, select {box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #817361; border-radius: .3rem; background: white; color: inherit; font: inherit}
 article {margin: 1rem 0; padding: clamp(1rem, 4vw, 2rem); border-top: .24rem solid #a8906f; background: #fff}
 .category, dt {font-weight: 700}
@@ -51,6 +52,7 @@ summary {cursor: pointer; font-weight: 600}
     <a href="#informes">Informes</a>
     <a href="#codigos-boe">Códigos del BOE</a>
     <a href="#tpo">Simulador TPO</a>
+    <a href="#igic">Simulador IGIC</a>
   </nav>
   <h2 id="novedades">Novedades tributarias</h2>
   <div class="filters" hidden>
@@ -73,13 +75,13 @@ summary {cursor: pointer; font-weight: 600}
     <ul class="catalog">{{codigos}}</ul>
   </section>
   <section class="panel" aria-labelledby="tpo">
-    <h2 id="tpo">TPO por compra de vivienda usada</h2>
-    <p>Canarias y Comunidad de Madrid · Cobertura verificada del {{tpoalcance}}.</p>
-    <p class="metadata">Estimación para una compraventa ordinaria sujeta a TPO de una vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La opción canaria calcula el supuesto del art. 31.1.a) indicado abajo. Quedan fuera otros tipos reducidos, bonificaciones, anexos, subastas y AJD.</p>
+    <h2 id="tpo">Simulador de TPO</h2>
+    <p><strong>Vivienda usada:</strong> Canarias y Madrid desde 2025 y Andalucía desde 2022. <strong>Bienes muebles:</strong> Cataluña desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones entre particulares sujetas a la tarifa TMV y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
       <div class="form-grid">
-        <label>Comunidad donde está la vivienda
+        <label><span id="territory-label">Comunidad donde está la vivienda</span>
           <select name="territory">{{territorios}}</select>
         </label>
         <label>Fecha de devengo
@@ -87,11 +89,12 @@ summary {cursor: pointer; font-weight: 600}
         </label>
         <label>Supuesto
           <select name="scenario">
-            <option value="general">Tipo general antes de beneficios</option>
+            <option value="general">Vivienda usada · Tipo general antes de beneficios</option>
             <option value="habitual">Canarias · Vivienda habitual sin otra vivienda</option>
+            <option value="muebles">Compraventa de bienes muebles entre particulares</option>
           </select>
         </label>
-        <label>Valoración del inmueble
+        <label id="valuation-kind">Valoración del inmueble
           <select name="valuationKind">
             <option value="reference">Hay valor de referencia certificado</option>
             <option value="market">No existe o no se puede certificar</option>
@@ -107,12 +110,31 @@ summary {cursor: pointer; font-weight: 600}
           <input name="valuation" inputmode="decimal" placeholder="Ej. 180.000,00" required>
         </label>
       </div>
-      <p class="metadata">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
+      <p class="metadata" id="habitual-note">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
       <button type="submit">Calcular cuota</button>
       <div id="tpo-result" role="status"></div>
     </form>
   </section>
+  <section class="panel" aria-labelledby="igic">
+    <h2 id="igic">IGIC · Operaciones interiores al tipo general</h2>
+    <p>Canarias · Devengos entre el 01/01/2025 y el 29/11/2026.</p>
+    <p class="metadata">Introduce la base de una entrega de bienes o prestación de servicios localizada en Canarias, sujeta y no exenta a la que corresponda el tipo general. El resultado muestra el IGIC repercutido y el total. Quedan fuera los tipos especiales, las importaciones y las liquidaciones periódicas.</p>
+    <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
+    <form id="igic-form" autocomplete="off" hidden>
+      <div class="form-grid">
+        <label>Fecha de devengo
+          <input name="devengo" type="date" min="2025-01-01" max="2026-11-29" required>
+        </label>
+        <label>Base imponible en euros
+          <input name="amount" inputmode="decimal" placeholder="Ej. 1.000,00" required>
+        </label>
+      </div>
+      <button type="submit">Calcular IGIC</button>
+      <div id="igic-result" role="status"></div>
+    </form>
+  </section>
 </main>
+<script type="application/json" id="igic-data">{{igicdatos}}</script>
 <script type="application/json" id="tpo-data">{{tpodatos}}</script>
 <script>
 {{tposcript}}

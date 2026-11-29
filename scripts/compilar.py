@@ -76,6 +76,7 @@ def build():
     )
     catalog = json.loads((ROOT / "datos" / "catalogo_boe.json").read_text(encoding="utf-8"))
     tpo = json.loads((ROOT / "datos" / "tpo_vivienda.json").read_text(encoding="utf-8"))
+    igic = json.loads((ROOT / "datos" / "igic.json").read_text(encoding="utf-8"))
     catalog_links = "\n".join(
         f'<li>{official_link(item["nombre"], item["url"])}<p>{escape(item["uso"])}</p></li>'
         for item in catalog
@@ -98,7 +99,7 @@ def build():
         "{{territorios}}": territories,
         "{{tpoinicio}}": first_date,
         "{{tpofin}}": last_date,
-        "{{tpoalcance}}": f"{display_date(first_date)} a {display_date(last_date)}",
+        "{{igicdatos}}": json.dumps(igic, ensure_ascii=False).replace("<", r"\u003c"),
         "{{tpodatos}}": json.dumps(tpo, ensure_ascii=False).replace("<", r"\u003c"),
         "{{tposcript}}": (ROOT / "scripts" / "tpo.js").read_text(encoding="utf-8"),
         "{{actualizado}}": display_date(data["actualizado"]),

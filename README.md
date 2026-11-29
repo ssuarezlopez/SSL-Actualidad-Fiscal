@@ -18,11 +18,15 @@ El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026.
 ## Códigos del BOE y simulador de TPO
 
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
-El simulador calcula una compraventa ordinaria de vivienda usada en Canarias o
-Madrid en 2025 y hasta el 29/11/2026. Incluye el tipo general de ambos
-territorios y el tipo del 5 % en Canarias para el supuesto indicado de vivienda
-habitual sin otra vivienda. Los demás beneficios y las operaciones especiales
-quedan fuera del cálculo.
+El simulador de TPO incluye compraventas ordinarias de vivienda usada en
+Canarias, Madrid y Andalucía, y compraventas de bienes muebles entre
+particulares en Cataluña bajo la tarifa TMV. La vivienda usada se calcula
+al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
+sin otra vivienda. Las fechas de cobertura figuran junto al formulario.
+
+El simulador de IGIC calcula el tipo general de entregas y servicios
+interiores localizados en Canarias. Selecciona la fuente aplicable en la
+fecha de devengo según los intervalos de `datos/igic.json`.
 
 Las reglas del simulador están en `datos/tpo_vivienda.json`. El intervalo de
 cada regla delimita los devengos comprobados. Antes de ampliar un intervalo,

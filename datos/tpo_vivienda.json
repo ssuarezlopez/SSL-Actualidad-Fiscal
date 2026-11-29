@@ -2,11 +2,19 @@
   "verificado": "2026-11-29",
   "territorios": {
     "canarias": "Canarias",
-    "madrid": "Comunidad de Madrid"
+    "madrid": "Comunidad de Madrid",
+    "andalucia": "Andalucía",
+    "catalunya": "Cataluña"
   },
   "fuentes_comunes": [
-    {"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"},
-    {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}
+    {
+      "nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"
+    },
+    {
+      "nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"
+    }
   ],
   "reglas": [
     {
@@ -14,9 +22,15 @@
       "desde": "2025-01-01",
       "hasta": "2025-12-31",
       "general": 650,
-      "habitual": {"tipo": 500, "limite_euros": 150000},
+      "habitual": {
+        "tipo": 500,
+        "limite_euros": 150000
+      },
       "fuentes": [
-        {"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}
+        {
+          "nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025",
+          "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"
+        }
       ]
     },
     {
@@ -24,10 +38,19 @@
       "desde": "2026-01-01",
       "hasta": "2026-11-29",
       "general": 650,
-      "habitual": {"tipo": 500, "limite_euros": 200000},
+      "habitual": {
+        "tipo": 500,
+        "limite_euros": 200000
+      },
       "fuentes": [
-        {"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"},
-        {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}
+        {
+          "nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026",
+          "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"
+        },
+        {
+          "nombre": "Modificación publicada en el BOC núm. 256 de 2025",
+          "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"
+        }
       ]
     },
     {
@@ -36,9 +59,71 @@
       "hasta": "2026-11-29",
       "general": 600,
       "fuentes": [
-        {"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"},
-        {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}
+        {
+          "nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid",
+          "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"
+        },
+        {
+          "nombre": "Publicación del tipo general del 6 % en el BOCM",
+          "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"
+        }
       ]
+    },
+    {
+      "territorio": "andalucia",
+      "desde": "2022-01-01",
+      "hasta": "2026-11-29",
+      "general": 700,
+      "fuentes": [
+        {
+          "nombre": "Art. 41 de la Ley andaluza 5/2021 y guía de la Agencia Tributaria de Andalucía",
+          "url": "https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-transmisiones-actos/autoliquidar.html"
+        },
+        {
+          "nombre": "Ley andaluza 5/2021, artículo 41",
+          "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"
+        }
+      ]
+    },
+    {
+      "territorio": "catalunya",
+      "operacion": "muebles",
+      "desde": "2025-01-01",
+      "hasta": "2025-06-26",
+      "general": 500,
+      "fuentes": [
+        {
+          "nombre": "Código tributario de Cataluña, art. 641-1.c), redacción original",
+          "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"
+        }
+      ]
+    },
+    {
+      "territorio": "catalunya",
+      "operacion": "muebles",
+      "desde": "2025-06-27",
+      "hasta": "2026-11-29",
+      "general": 500,
+      "fuentes": [
+        {
+          "nombre": "Código tributario de Cataluña, art. 641-1.3",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"
+        },
+        {
+          "nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)",
+          "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"
+        }
+      ]
+    }
+  ],
+  "fuentes_muebles": [
+    {
+      "nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"
+    },
+    {
+      "nombre": "Punto de conexión para bienes muebles. Art. 33.2.C.3.ª de la Ley 22/2009",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"
     }
   ]
 }
