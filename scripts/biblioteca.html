@@ -80,8 +80,8 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="tpo">
     <h2 id="tpo">Simulador de TPO</h2>
-    <p><strong>Vivienda usada:</strong> Canarias, Madrid y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña desde 2025. Cobertura hasta el 29/11/2026.</p>
-    <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones entre particulares sujetas a la tarifa TMV y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
+    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña y Galicia desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones ordinarias entre particulares y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
       <div class="form-grid">
@@ -124,7 +124,7 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="irpf">
     <h2 id="irpf">IRPF · Cuotas íntegras general y del ahorro</h2>
-    <p class="metadata">Canarias (2024 y 2025) y Comunidad de Madrid (2025). Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos, rentas exentas con progresividad, deducciones y retenciones.</p>
+    <p class="metadata">Canarias (2024 y 2025) y Comunidad de Madrid (2025). Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos y rentas exentas con progresividad. La estimación opcional de la cuota diferencial admite deducciones y pagos a cuenta ya determinados.</p>
     <form id="irpf-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Comunidad de residencia
@@ -143,14 +143,27 @@ summary {cursor: pointer; font-weight: 600}
           <label>Parte del mínimo autonómico imputable al ahorro <input name="regionalSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
         </div>
       </details>
-      <button type="submit">Calcular cuota íntegra</button>
+      <details>
+        <summary>Estimar la cuota diferencial</summary>
+        <label class="check"><input type="checkbox" name="estimateDifferential"> Incluir deducciones aplicables y pagos a cuenta</label>
+        <p class="metadata">Introduce las deducciones ya calculadas, respetando su reparto y límites. Quedan fuera los incrementos por regularización y los ajustes posteriores a la cuota diferencial, como maternidad.</p>
+        <div class="form-grid">
+          <label>Deducciones imputadas a la cuota estatal <input name="stateDeductions" inputmode="decimal" placeholder="0,00"></label>
+          <label>Deducciones imputadas a la cuota autonómica <input name="regionalDeductions" inputmode="decimal" placeholder="0,00"></label>
+          <label>Deducción por doble imposición internacional <input name="internationalDeduction" inputmode="decimal" placeholder="0,00"></label>
+          <label>Retenciones e ingresos a cuenta <input name="withholding" inputmode="decimal" placeholder="0,00"></label>
+          <label>Pagos fraccionados <input name="instalments" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+        <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a79">Ley del IRPF · Artículo 79</a>
+      </details>
+      <button type="submit">Calcular IRPF</button>
       <output aria-live="polite"></output>
     </form>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala del ahorro, arts. 66 y 76</a></p>
   </section>
   <section class="panel" aria-labelledby="isd">
     <h2 id="isd">Sucesiones y Donaciones · Cálculo en Canarias</h2>
-    <p class="metadata">Para adquisiciones a las que resulte aplicable la normativa canaria. Calcula desde la base liquidable tras las reducciones o introduce una cuota tributaria previa. Introduce el patrimonio preexistente ya valorado fiscalmente. Quedan fuera acumulaciones de adquisiciones y casos internacionales. Cobertura entre el 06/09/2023 y el 29/11/2026. Las donaciones con reglas especiales, incluidos seguros y la excepción por fallecimiento, quedan fuera de este cálculo.</p>
+    <p class="metadata">Para adquisiciones a las que resulte aplicable la normativa canaria. Calcula desde la base imponible, la base liquidable o una cuota tributaria previa. Desde la base imponible incorpora las reducciones canarias por parentesco, edad o discapacidad en herencias y el supuesto acotado de donación dineraria para primera vivienda. Introduce el patrimonio preexistente ya valorado fiscalmente. Quedan fuera acumulaciones de adquisiciones y casos internacionales. Cobertura entre el 06/09/2023 y el 29/11/2026. Las donaciones con reglas especiales, incluidos seguros y la excepción por fallecimiento, quedan fuera de este cálculo.</p>
     <form id="isd-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Adquisición
@@ -166,7 +179,28 @@ summary {cursor: pointer; font-weight: 600}
           </select>
         </label>
         <label>Punto de partida
-          <select name="mode"><option value="base">Base liquidable</option><option value="quota">Cuota tributaria ya calculada</option></select>
+          <select name="mode"><option value="base">Base liquidable</option><option value="gross">Base imponible antes de reducciones</option><option value="quota">Cuota tributaria ya calculada</option></select>
+        </label>
+        <label>Base imponible individual antes de reducciones
+          <input name="grossBase" inputmode="decimal" placeholder="Ej. 100.000,00" required>
+        </label>
+        <label>Parentesco concreto en el grupo II
+          <select name="relation" required>
+            <option value="">Selecciona el parentesco</option>
+            <option value="spouse">Cónyuge o persona equiparada</option>
+            <option value="child">Hijo o adoptado</option>
+            <option value="descendant">Otro descendiente</option>
+            <option value="ascendant">Ascendiente o adoptante</option>
+          </select>
+        </label>
+        <label>Edad al devengo de la herencia o a la escritura de donación
+          <input name="age" type="number" min="0" max="130" step="1" required>
+        </label>
+        <label>Grado de discapacidad reconocido (%)
+          <input name="disability" type="number" min="0" max="100" step="1" value="0" required>
+        </label>
+        <label>Otras reducciones compatibles ya calculadas
+          <input name="otherReductions" inputmode="decimal" placeholder="0,00">
         </label>
         <label>Base liquidable individual tras reducciones
           <input name="liquidBase" inputmode="decimal" placeholder="Ej. 100.000,00" required>
@@ -178,15 +212,16 @@ summary {cursor: pointer; font-weight: 600}
           <input name="quota" inputmode="decimal" placeholder="Ej. 10.000,00" required disabled>
         </label>
       </div>
-      <fieldset hidden>
+      <fieldset id="donation-conditions" hidden>
         <legend>Requisitos de la donación ordinaria</legend>
         <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público.</label>
         <label class="check"><input type="checkbox" name="previousBonus"> Hubo una adquisición inter vivos beneficiada por esta bonificación en los tres años anteriores.</label>
+        <label class="check"><input type="checkbox" name="housingDonation"> Donación dineraria única de ascendiente a descendiente o adoptado para adquirir la primera vivienda habitual. Se documenta en escritura pública con ese destino y se cumplen los requisitos del artículo 26 ter.</label>
       </fieldset>
       <button type="submit">Calcular Sucesiones o Donaciones</button>
       <output aria-live="polite"></output>
     </form>
-    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a> · <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a20">Canarias · Reducciones, arts. 20, 20 bis, 20 ter y 26 ter</a></p>
   </section>
 </main>
 <script type="application/json" id="isd-data">{{isddatos}}</script>

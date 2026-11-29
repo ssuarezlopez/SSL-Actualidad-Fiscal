@@ -115,7 +115,7 @@ if (typeof document !== "undefined") {
   }
 
   function refresh() {
-    const isMovable = territory.value === "catalunya";
+    const movableOnly = territory.value === "catalunya";
     const habitualOption = scenario.options[1];
     habitualOption.disabled = !["canarias", "andalucia", "madrid"].includes(territory.value);
     habitualOption.textContent = {
@@ -123,10 +123,11 @@ if (typeof document !== "undefined") {
       canarias: "Canarias · Vivienda habitual sin otra vivienda",
       madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
     }[territory.value] ?? "Vivienda habitual";
-    scenario.options[0].disabled = isMovable;
-    scenario.options[2].disabled = !isMovable;
+    scenario.options[0].disabled = movableOnly;
+    scenario.options[2].disabled = !["catalunya", "galicia"].includes(territory.value);
     scenario.options[3].disabled = territory.value !== "andalucia";
-    if (scenario.selectedOptions[0].disabled) scenario.value = isMovable ? "muebles" : "general";
+    if (scenario.selectedOptions[0].disabled) scenario.value = movableOnly ? "muebles" : "general";
+    const isMovable = scenario.value === "muebles";
     form.elements.valuationKind.disabled = isMovable;
     document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
     document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
@@ -143,7 +144,7 @@ if (typeof document !== "undefined") {
 
   form.addEventListener("input", event => {
     output.replaceChildren();
-    if ([territory, form.elements.valuationKind].includes(event.target)) refresh();
+    if ([territory, scenario, form.elements.valuationKind].includes(event.target)) refresh();
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
