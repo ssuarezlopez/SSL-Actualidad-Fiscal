@@ -69,7 +69,7 @@ output { display: block; font-weight: 700 }
 <script>
 const amount = document.querySelector("#rendimiento");
 const result = document.querySelector("#diferencia");
-const currency = new Intl.NumberFormat("es-ES", {style: "currency", currency: "EUR"});
+const currency = new Intl.NumberFormat("es-ES", {style: "currency", currency: "EUR", useGrouping: "always"});
 function calculate() {
   if (!amount.validity.valid || amount.value === "") {
     result.textContent = "Introduce un importe válido con hasta dos decimales.";
