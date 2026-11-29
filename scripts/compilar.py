@@ -77,7 +77,10 @@ def build():
     catalog = json.loads((ROOT / "datos" / "catalogo_boe.json").read_text(encoding="utf-8"))
     tpo = json.loads((ROOT / "datos" / "tpo_vivienda.json").read_text(encoding="utf-8"))
     irpf = json.loads((ROOT / "datos" / "irpf_general.json").read_text(encoding="utf-8"))
-    isd = json.loads((ROOT / "datos" / "isd_canarias.json").read_text(encoding="utf-8"))
+    isd = {
+        territory: json.loads((ROOT / "datos" / f"isd_{territory}.json").read_text(encoding="utf-8"))
+        for territory in ("canarias", "madrid")
+    }
     catalog_links = "\n".join(
         f'<li>{official_link(item["nombre"], item["url"])}<p>{escape(item["uso"])}</p></li>'
         for item in catalog

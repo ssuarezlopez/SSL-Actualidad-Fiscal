@@ -60,8 +60,9 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
   const qualifies = benefit && base <= BigInt(benefit.limite_euros) * 100n;
   const rate = qualifies && benefit.tipo !== undefined ? benefit.tipo : rule.general;
   const gross = rateQuota(base, rate);
-  const bonus = qualifies && benefit.bonificacion ? rateQuota(gross, benefit.bonificacion) : 0n;
-  return { rule, base, quota: gross - bonus, rate, benefit, bonus };
+  const movableBonus = valuationCents < BigInt(rule.bonificacion_valor_mercado_inferior_centimos ?? 0);
+  const bonus = movableBonus ? gross : qualifies && benefit.bonificacion ? rateQuota(gross, benefit.bonificacion) : 0n;
+  return { rule, base, quota: gross - bonus, rate, benefit, bonus, movableBonus };
 }
 
 if (typeof document !== "undefined") {
@@ -124,14 +125,15 @@ if (typeof document !== "undefined") {
       madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
     }[territory.value] ?? "Vivienda habitual";
     scenario.options[0].disabled = movableOnly;
-    scenario.options[2].disabled = !["catalunya", "galicia"].includes(territory.value);
+    scenario.options[2].disabled = !data.reglas.some(rule => rule.territorio === territory.value && rule.operacion === "muebles");
     scenario.options[3].disabled = territory.value !== "andalucia";
     if (scenario.selectedOptions[0].disabled) scenario.value = movableOnly ? "muebles" : "general";
     const isMovable = scenario.value === "muebles";
     form.elements.valuationKind.disabled = isMovable;
     document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
     document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
-    document.querySelector("#madrid-note").hidden = territory.value !== "madrid";
+    document.querySelector("#madrid-note").hidden = territory.value !== "madrid" || !["general", "habitual"].includes(scenario.value);
+    document.querySelector("#madrid-movable-note").hidden = territory.value !== "madrid" || !isMovable;
     document.querySelector("#valuation-kind").hidden = isMovable;
     document.querySelector("#territory-label").textContent = isMovable
       ? "Comunidad de residencia habitual del comprador"
@@ -174,6 +176,11 @@ if (typeof document !== "undefined") {
           limit.textContent += ` Bonificación aplicada: ${money(result.bonus)}.`;
         }
         output.append(limit);
+      }
+      if (result.movableBonus) {
+        const discount = document.createElement("p");
+        discount.textContent = `Bonificación del 100 % por valor de mercado inferior a 500 € · ${money(result.bonus)}.`;
+        output.append(discount);
       }
       const sources = document.createElement("ul");
       for (const source of [...result.rule.fuentes, ...(isMovable ? data.fuentes_muebles : data.fuentes_comunes)]) {
