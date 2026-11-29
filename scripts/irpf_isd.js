@@ -149,6 +149,20 @@ function calculateIsdBonus({ operation, date, group, quota, publicDocument, prev
   return { eligible, bonus, after: before - bonus };
 }
 
+function calculateUsufruct({ value, kind, years }) {
+  const total = toCents(value);
+  const wholeYears = Number(years);
+  if (total === 0n) throw new Error("El valor de la plena propiedad debe ser superior a cero.");
+  if (years.trim() === "" || !Number.isSafeInteger(wholeYears) || wholeYears < 0) {
+    throw new Error("Introduce la edad o la duración en años completos.");
+  }
+  const percentage = kind === "vitalicio"
+    ? Math.max(10, Math.min(70, 89 - wholeYears))
+    : Math.min(70, 2 * Math.max(1, wholeYears));
+  const usufruct = rateQuota(total, percentage * 100);
+  return { percentage, usufruct, bareOwnership: total - usufruct };
+}
+
 function bindCalculation(formId, calculate) {
   const form = document.getElementById(formId);
   const result = form.querySelector("output");
@@ -254,8 +268,20 @@ if (typeof document !== "undefined") {
     isd.elements[name].addEventListener("change", updateIsdMode);
   }
   updateIsdMode();
+
+  const usufruct = bindCalculation("usufruct-form", fields => {
+    const result = calculateUsufruct(Object.fromEntries(fields));
+    return `Usufructo (${result.percentage} %) · ${euros(result.usufruct)} | Nuda propiedad (${100 - result.percentage} %) · ${euros(result.bareOwnership)}`;
+  });
+  const updateUsufructLabel = () => {
+    document.getElementById("usufruct-years").textContent = usufruct.elements.kind.value === "vitalicio"
+      ? "Edad del usufructuario al constituirse (años cumplidos)"
+      : "Duración en años completos (0 si dura menos de un año)";
+  };
+  usufruct.elements.kind.addEventListener("change", updateUsufructLabel);
+  updateUsufructLabel();
 }
 
 if (typeof module !== "undefined") {
-  module.exports = { calculateIrpfGeneral, calculateIrpfSavings, calculateIsdBonus, calculateIsdFromBase, calculateMaternity };
+  module.exports = { calculateIrpfGeneral, calculateIrpfSavings, calculateIsdBonus, calculateIsdFromBase, calculateMaternity, calculateUsufruct };
 }

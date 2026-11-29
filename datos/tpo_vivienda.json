@@ -7,7 +7,8 @@
     "catalunya": "Cataluña",
     "valencia": "Comunitat Valenciana",
     "galicia": "Galicia",
-    "castilla-la-mancha": "Castilla-La Mancha"
+    "castilla-la-mancha": "Castilla-La Mancha",
+    "murcia": "Región de Murcia"
   },
   "fuentes_comunes": [
     {
@@ -207,6 +208,34 @@
         {
           "nombre": "Ley 8/2013 de Castilla-La Mancha, artículo 19.1, tipo general",
           "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=1#a19"
+        }
+      ]
+    },
+    {
+      "territorio": "murcia",
+      "desde": "2025-01-01",
+      "hasta": "2025-07-24",
+      "general": 800,
+      "fuentes": [
+        {
+          "nombre": "Agencia Tributaria de la Región de Murcia, tipo anterior y fecha del cambio",
+          "url": "https://agenciatributaria.carm.es/web/guest/-/novedades-en-materia-de-tributos-aprobadas-en-la-ley-de-presupuestos-generales-de-la-comunidad-autonoma-de-la-region-de-murcia-para-el-ano-2025"
+        }
+      ]
+    },
+    {
+      "territorio": "murcia",
+      "desde": "2025-07-25",
+      "hasta": "2026-11-29",
+      "general": 775,
+      "fuentes": [
+        {
+          "nombre": "Decreto Legislativo 1/2010 de la Región de Murcia, artículo 6.1",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542#a6"
+        },
+        {
+          "nombre": "Agencia Tributaria de la Región de Murcia, fecha de efectos",
+          "url": "https://agenciatributaria.carm.es/web/guest/-/novedades-en-materia-de-tributos-aprobadas-en-la-ley-de-presupuestos-generales-de-la-comunidad-autonoma-de-la-region-de-murcia-para-el-ano-2025"
         }
       ]
     }
