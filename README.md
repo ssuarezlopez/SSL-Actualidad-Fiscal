@@ -18,11 +18,11 @@ El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026.
 ## Códigos del BOE y simulador de TPO
 
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
-El simulador calcula una compraventa ordinaria de vivienda usada en Canarias o
-Madrid en 2025 y hasta el 29/11/2026. Incluye el tipo general de ambos
-territorios y el tipo del 5 % en Canarias para el supuesto indicado de vivienda
-habitual sin otra vivienda. Los demás beneficios y las operaciones especiales
-quedan fuera del cálculo.
+El simulador de TPO incluye compraventas ordinarias de vivienda usada en
+Canarias, Madrid, Andalucía y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
+particulares en Cataluña bajo la tarifa TMV. La vivienda usada se calcula
+al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
+sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 % y el de menores de 35 años al 3,5 %. En Madrid incluye el supuesto general de bonificación de vivienda habitual del 10 %. Las fechas de cobertura figuran junto al formulario.
 
 Las reglas del simulador están en `datos/tpo_vivienda.json`. El intervalo de
 cada regla delimita los devengos comprobados. Antes de ampliar un intervalo,
@@ -30,3 +30,5 @@ compruebe los cambios oficiales, sus fechas de efectos y sus disposiciones
 transitorias. Cuando cambie una regla, conserve el intervalo histórico y su
 fuente. Genere de nuevo el HTML con `python3 scripts/compilar.py`. Los datos
 introducidos se calculan en el navegador y el simulador no los transmite.
+
+El IRPF calcula la cuota íntegra correspondiente a las bases liquidables general y del ahorro para Canarias (2024 y 2025) y Madrid (2025), a partir de las partes del mínimo imputables a cada base introducidas por el usuario. Sucesiones y Donaciones calcula tarifa, coeficiente multiplicador, corrección por salto y bonificación por parentesco en Canarias desde la base liquidable. También admite una cuota tributaria previa.

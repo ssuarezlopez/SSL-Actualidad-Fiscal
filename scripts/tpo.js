@@ -34,10 +34,15 @@ function groupWhileEditing(value, caret) {
   return { value: formatted, caret: position };
 }
 
-function calculateTpo(data, { territory, date, price, declared, valuation, habitual }) {
+function rateQuota(base, rate) {
+  return (base * BigInt(rate) + 5000n) / 10000n;
+}
+
+function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles", young = false }) {
   const rule = data.reglas.find(item => item.territorio === territory
+    && (item.operacion ?? "inmuebles") === operation
     && item.desde <= date && date <= item.hasta);
-  if (!rule) throw new Error("La fecha o la comunidad seleccionada queda fuera de la cobertura verificada.");
+  if (!rule) throw new Error("La operación, el territorio o la fecha seleccionados quedan fuera de la cobertura verificada.");
   const priceCents = toCents(price);
   const declaredCents = declared === "" ? priceCents : toCents(declared);
   const valuationCents = toCents(valuation);
@@ -45,13 +50,18 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
     throw new Error("El precio y la valoración deben ser superiores a cero.");
   }
   const base = [priceCents, declaredCents, valuationCents].reduce((a, b) => a > b ? a : b);
-  const reduced = habitual && rule.habitual;
-  if (habitual && !rule.habitual) {
-    throw new Error("Este supuesto de vivienda habitual solo está disponible para Canarias.");
+  if (rule.cobertura_maxima_euros && base > BigInt(rule.cobertura_maxima_euros) * 100n) {
+    throw new Error("La vivienda supera 1.000.000 €. Esta simulación no cubre ese supuesto.");
   }
-  const rate = reduced && base <= BigInt(reduced.limite_euros) * 100n ? reduced.tipo : rule.general;
-  const quota = (base * BigInt(rate) + 5000n) / 10000n;
-  return { rule, base, quota, rate };
+  const benefit = young ? rule.joven : habitual ? rule.habitual : null;
+  if ((young || habitual) && !benefit) {
+    throw new Error("Este supuesto de vivienda habitual no está disponible para el territorio y la fecha indicados.");
+  }
+  const qualifies = benefit && base <= BigInt(benefit.limite_euros) * 100n;
+  const rate = qualifies && benefit.tipo !== undefined ? benefit.tipo : rule.general;
+  const gross = rateQuota(base, rate);
+  const bonus = qualifies && benefit.bonificacion ? rateQuota(gross, benefit.bonificacion) : 0n;
+  return { rule, base, quota: gross - bonus, rate, benefit, bonus };
 }
 
 if (typeof document !== "undefined") {
@@ -71,7 +81,7 @@ if (typeof document !== "undefined") {
     field.value = formatCents(toCents(value));
   }
 
-  for (const field of amounts) {
+  for (const field of document.querySelectorAll("[inputmode=decimal]")) {
     field.addEventListener("input", event => {
       field.setCustomValidity("");
       if (/^insertFrom/.test(event.inputType ?? "")) {
@@ -105,10 +115,27 @@ if (typeof document !== "undefined") {
   }
 
   function refresh() {
-    const canaryOption = scenario.options[1];
-    canaryOption.disabled = territory.value !== "canarias";
-    if (canaryOption.disabled) scenario.value = "general";
-    valuationLabel.textContent = form.elements.valuationKind.value === "reference"
+    const isMovable = territory.value === "catalunya";
+    const habitualOption = scenario.options[1];
+    habitualOption.disabled = !["canarias", "andalucia", "madrid"].includes(territory.value);
+    habitualOption.textContent = {
+      andalucia: "Andalucía · Vivienda habitual, supuesto general del 6 %",
+      canarias: "Canarias · Vivienda habitual sin otra vivienda",
+      madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
+    }[territory.value] ?? "Vivienda habitual";
+    scenario.options[0].disabled = isMovable;
+    scenario.options[2].disabled = !isMovable;
+    scenario.options[3].disabled = territory.value !== "andalucia";
+    if (scenario.selectedOptions[0].disabled) scenario.value = isMovable ? "muebles" : "general";
+    form.elements.valuationKind.disabled = isMovable;
+    document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
+    document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
+    document.querySelector("#madrid-note").hidden = territory.value !== "madrid";
+    document.querySelector("#valuation-kind").hidden = isMovable;
+    document.querySelector("#territory-label").textContent = isMovable
+      ? "Comunidad de residencia habitual del comprador"
+      : "Comunidad donde está la vivienda";
+    valuationLabel.textContent = !isMovable && form.elements.valuationKind.value === "reference"
       ? "Valor de referencia catastral en la fecha de devengo"
       : "Valor de mercado en la fecha de devengo";
     output.replaceChildren();
@@ -124,25 +151,31 @@ if (typeof document !== "undefined") {
     try {
       amounts.forEach(finishAmount);
       const date = form.elements.devengo.value;
+      const isMovable = scenario.value === "muebles";
       const result = calculateTpo(data, {
         territory: territory.value, date,
         price: form.elements.price.value.trim(), declared: form.elements.declared.value.trim(),
-        valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual"
+        valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual",
+        young: scenario.value === "joven",
+        operation: isMovable ? "muebles" : "inmuebles"
       });
       const summary = document.createElement("strong");
       summary.textContent = `Cuota estimada · ${money(result.quota)}`;
       const calculation = document.createElement("p");
       const dateText = date.split("-").reverse().join("/");
-      const basis = form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
+      const basis = !isMovable && form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
       calculation.textContent = `${data.territorios[territory.value]} · Devengo ${dateText}. Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. La base es el mayor del precio, el valor declarado y el ${basis}.`;
       output.append(summary, calculation);
-      if (scenario.value === "habitual") {
+      if (result.benefit) {
         const limit = document.createElement("p");
-        limit.textContent = `Límite de base del 5 % para esta fecha: ${money(BigInt(result.rule.habitual.limite_euros) * 100n)}.`;
+        limit.textContent = `Límite de valor del beneficio: ${money(BigInt(result.benefit.limite_euros) * 100n)}.`;
+        if (result.benefit.bonificacion) {
+          limit.textContent += ` Bonificación aplicada: ${money(result.bonus)}.`;
+        }
         output.append(limit);
       }
       const sources = document.createElement("ul");
-      for (const source of [...result.rule.fuentes, ...data.fuentes_comunes]) {
+      for (const source of [...result.rule.fuentes, ...(isMovable ? data.fuentes_muebles : data.fuentes_comunes)]) {
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = source.url;
@@ -157,6 +190,7 @@ if (typeof document !== "undefined") {
   });
   refresh();
   form.hidden = false;
+
 }
 
 if (typeof module !== "undefined") module.exports = { calculateTpo, formatCents, groupWhileEditing, toCents };

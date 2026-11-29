@@ -76,6 +76,8 @@ def build():
     )
     catalog = json.loads((ROOT / "datos" / "catalogo_boe.json").read_text(encoding="utf-8"))
     tpo = json.loads((ROOT / "datos" / "tpo_vivienda.json").read_text(encoding="utf-8"))
+    irpf = json.loads((ROOT / "datos" / "irpf_general.json").read_text(encoding="utf-8"))
+    isd = json.loads((ROOT / "datos" / "isd_canarias.json").read_text(encoding="utf-8"))
     catalog_links = "\n".join(
         f'<li>{official_link(item["nombre"], item["url"])}<p>{escape(item["uso"])}</p></li>'
         for item in catalog
@@ -98,8 +100,10 @@ def build():
         "{{territorios}}": territories,
         "{{tpoinicio}}": first_date,
         "{{tpofin}}": last_date,
-        "{{tpoalcance}}": f"{display_date(first_date)} a {display_date(last_date)}",
         "{{tpodatos}}": json.dumps(tpo, ensure_ascii=False).replace("<", r"\u003c"),
+        "{{isddatos}}": json.dumps(isd, ensure_ascii=False),
+        "{{irpfdatos}}": json.dumps(irpf, ensure_ascii=False).replace("<", r"\u003c"),
+        "{{otrossimuladores}}": (ROOT / "scripts" / "irpf_isd.js").read_text(encoding="utf-8"),
         "{{tposcript}}": (ROOT / "scripts" / "tpo.js").read_text(encoding="utf-8"),
         "{{actualizado}}": display_date(data["actualizado"]),
         "{{impuestos}}": options,

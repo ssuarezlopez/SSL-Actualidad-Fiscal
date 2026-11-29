@@ -23,9 +23,13 @@ nav {display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1.15rem 0}
 .catalog a {font-weight: 650}
 .form-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .85rem; margin: 1rem 0}
 button {font: inherit; font-weight: 650; background: #634b31; color: white; border: 0; padding: .6rem 1rem; border-radius: .3rem; cursor: pointer}
-#tpo-result:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
+#tpo-result:not(:empty), #irpf-form output:not(:empty), #isd-form output:not(:empty) {padding: 1rem; margin-top: 1rem; background: #f5f1eb}
 .filters[hidden] {display: none}
 label {display: grid; gap: .3rem; font-weight: 600}
+label[hidden] {display: none}
+output {display: block}
+.check {display: flex; align-items: start; margin: .5rem 0}
+.check input {width: auto}
 input, select {box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #817361; border-radius: .3rem; background: white; color: inherit; font: inherit}
 article {margin: 1rem 0; padding: clamp(1rem, 4vw, 2rem); border-top: .24rem solid #a8906f; background: #fff}
 .category, dt {font-weight: 700}
@@ -51,6 +55,8 @@ summary {cursor: pointer; font-weight: 600}
     <a href="#informes">Informes</a>
     <a href="#codigos-boe">Códigos del BOE</a>
     <a href="#tpo">Simulador TPO</a>
+    <a href="#irpf">Simulador IRPF</a>
+    <a href="#isd">Sucesiones y Donaciones</a>
   </nav>
   <h2 id="novedades">Novedades tributarias</h2>
   <div class="filters" hidden>
@@ -101,25 +107,27 @@ summary {cursor: pointer; font-weight: 600}
 <li><a href="https://www.boe.es/biblioteca_juridica/codigos/codigo.php?id=267_Trabajo_Autonomo&amp;modo=2&amp;tipo=C">Trabajo Autónomo</a><p>Estatuto del trabajo autónomo y obligaciones profesionales.</p></li></ul>
   </section>
   <section class="panel" aria-labelledby="tpo">
-    <h2 id="tpo">TPO por compra de vivienda usada</h2>
-    <p>Canarias y Comunidad de Madrid · Cobertura verificada del 01/01/2025 a 29/11/2026.</p>
-    <p class="metadata">Estimación para una compraventa ordinaria sujeta a TPO de una vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La opción canaria calcula el supuesto del art. 31.1.a) indicado abajo. Quedan fuera otros tipos reducidos, bonificaciones, anexos, subastas y AJD.</p>
+    <h2 id="tpo">Simulador de TPO</h2>
+    <p><strong>Vivienda usada:</strong> Canarias, Madrid y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones entre particulares sujetas a la tarifa TMV y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
       <div class="form-grid">
-        <label>Comunidad donde está la vivienda
-          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option></select>
+        <label><span id="territory-label">Comunidad donde está la vivienda</span>
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="catalunya">Cataluña</option><option value="valencia">Comunitat Valenciana</option></select>
         </label>
         <label>Fecha de devengo
-          <input name="devengo" type="date" min="2025-01-01" max="2026-11-29" required>
+          <input name="devengo" type="date" min="2022-01-01" max="2026-11-29" required>
         </label>
         <label>Supuesto
           <select name="scenario">
-            <option value="general">Tipo general antes de beneficios</option>
+            <option value="general">Vivienda usada · Tipo general antes de beneficios</option>
             <option value="habitual">Canarias · Vivienda habitual sin otra vivienda</option>
+            <option value="muebles">Compraventa de bienes muebles entre particulares</option>
+            <option value="joven">Andalucía · Vivienda habitual de comprador menor de 35 años</option>
           </select>
         </label>
-        <label>Valoración del inmueble
+        <label id="valuation-kind">Valoración del inmueble
           <select name="valuationKind">
             <option value="reference">Hay valor de referencia certificado</option>
             <option value="market">No existe o no se puede certificar</option>
@@ -135,13 +143,83 @@ summary {cursor: pointer; font-weight: 600}
           <input name="valuation" inputmode="decimal" placeholder="Ej. 180.000,00" required>
         </label>
       </div>
-      <p class="metadata">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
+      <p class="metadata" id="habitual-note">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
+      <p class="metadata" id="andalucia-note" hidden>El supuesto de vivienda habitual aplica el 6 % si el valor no supera 150.000 €. El 3,5 % exige ser menor de 35 años en el devengo y destinar el inmueble a vivienda habitual.</p>
+      <p class="metadata" id="madrid-note" hidden>La bonificación general del 10 % exige comprador persona física, vivienda habitual y valor de hasta 250.000 €. Este supuesto excluye el tipo de familias numerosas y la bonificación del 100 % para jóvenes en determinados municipios.</p>
       <button type="submit">Calcular cuota</button>
       <div id="tpo-result" role="status"></div>
     </form>
   </section>
+  <section class="panel" aria-labelledby="irpf">
+    <h2 id="irpf">IRPF · Cuotas íntegras general y del ahorro</h2>
+    <p class="metadata">Canarias (2024 y 2025) y Comunidad de Madrid (2025). Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos, rentas exentas con progresividad, deducciones y retenciones.</p>
+    <form id="irpf-form" autocomplete="off" hidden>
+      <div class="form-grid">
+        <label>Comunidad de residencia
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option></select>
+        </label>
+        <label>Ejercicio fiscal <select name="year" required></select></label>
+        <label>Base liquidable general en euros <input name="base" inputmode="decimal" placeholder="Ej. 30.000,00" required></label>
+        <label>Parte del mínimo estatal imputable a la base general <input name="stateMinimum" inputmode="decimal" required></label>
+        <label>Parte del mínimo autonómico imputable a la base general <input name="regionalMinimum" inputmode="decimal" required></label>
+      </div>
+      <details>
+        <summary>Base del ahorro y mínimos imputables</summary>
+        <div class="form-grid">
+          <label>Base liquidable del ahorro <input name="savingsBase" inputmode="decimal" placeholder="0,00"></label>
+          <label>Parte del mínimo estatal imputable al ahorro <input name="stateSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
+          <label>Parte del mínimo autonómico imputable al ahorro <input name="regionalSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+      </details>
+      <button type="submit">Calcular cuota íntegra</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala del ahorro, arts. 66 y 76</a></p>
+  </section>
+  <section class="panel" aria-labelledby="isd">
+    <h2 id="isd">Sucesiones y Donaciones · Cálculo en Canarias</h2>
+    <p class="metadata">Para adquisiciones a las que resulte aplicable la normativa canaria. Calcula desde la base liquidable tras las reducciones o introduce una cuota tributaria previa. Introduce el patrimonio preexistente ya valorado fiscalmente. Quedan fuera acumulaciones de adquisiciones y casos internacionales. Cobertura entre el 06/09/2023 y el 29/11/2026. Las donaciones con reglas especiales, incluidos seguros y la excepción por fallecimiento, quedan fuera de este cálculo.</p>
+    <form id="isd-form" autocomplete="off" hidden>
+      <div class="form-grid">
+        <label>Adquisición
+          <select name="operation"><option value="herencia">Herencia</option><option value="donacion">Donación ordinaria</option></select>
+        </label>
+        <label>Fecha de devengo
+          <input name="date" type="date" min="2023-09-06" max="2026-11-29" required>
+        </label>
+        <label>Grupo de parentesco
+          <select name="group" required>
+            <option value="">Selecciona el grupo</option>
+            <option>I</option><option>II</option><option>III</option><option>IV</option>
+          </select>
+        </label>
+        <label>Punto de partida
+          <select name="mode"><option value="base">Base liquidable</option><option value="quota">Cuota tributaria ya calculada</option></select>
+        </label>
+        <label>Base liquidable individual tras reducciones
+          <input name="liquidBase" inputmode="decimal" placeholder="Ej. 100.000,00" required>
+        </label>
+        <label>Patrimonio preexistente del contribuyente
+          <input name="assets" inputmode="decimal" placeholder="Ej. 0,00" required>
+        </label>
+        <label hidden>Cuota tributaria previa en euros
+          <input name="quota" inputmode="decimal" placeholder="Ej. 10.000,00" required disabled>
+        </label>
+      </div>
+      <fieldset hidden>
+        <legend>Requisitos de la donación ordinaria</legend>
+        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público.</label>
+        <label class="check"><input type="checkbox" name="previousBonus"> Hubo una adquisición inter vivos beneficiada por esta bonificación en los tres años anteriores.</label>
+      </fieldset>
+      <button type="submit">Calcular Sucesiones o Donaciones</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a></p>
+  </section>
 </main>
-<script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid"}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}]}]}</script>
+<script type="application/json" id="isd-data">{"tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10500, 16676, 21000], [402077098, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}</script>
+<script type="application/json" id="irpf-data">{"estatal": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250], [30000000, 6295075, 2450]], "ahorro": {"tramos": [[0, 0, 950], [600000, 57000, 1050], [5000000, 519000, 1150], [20000000, 2244000, 1350]], "ultimo": {"2024": [30000000, 3594000, 1400], "2025": [30000000, 3594000, 1500]}}, "autonomicas": {"canarias": {"2024": [[0, 0, 900], [1346500, 121185, 1150], [1902200, 185091, 1400], [3518500, 411373, 1850], [5638200, 803517, 2350], [9135000, 1625265, 2500], [12120000, 2371515, 2600]], "2025": [[0, 0, 900], [1374800, 123732, 1150], [1942200, 188983, 1400], [3592400, 420011, 1850], [5756600, 820388, 2350], [9326800, 1659385, 2500], [12374500, 2421310, 2600]]}, "madrid": {"2025": [[0, 0, 850], [1336222, 113579, 1070], [1900463, 173953, 1280], [3542568, 384142, 1740], [5732040, 765110, 2050]]}}}</script>
+<script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid", "andalucia": "Andalucía", "catalunya": "Cataluña", "valencia": "Comunitat Valenciana"}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}, {"nombre": "Bonificación por adquisición de vivienda habitual. Art. 30 bis del Decreto Legislativo 1/2010", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30bis"}], "habitual": {"bonificacion": 1000, "limite_euros": 250000}}, {"territorio": "andalucia", "desde": "2022-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "Art. 41 de la Ley andaluza 5/2021 y guía de la Agencia Tributaria de Andalucía", "url": "https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-transmisiones-actos/autoliquidar.html"}, {"nombre": "Ley andaluza 5/2021, artículo 41", "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"}, {"nombre": "Tipo reducido para vivienda habitual. Art. 43.1.a) de la Ley andaluza 5/2021", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-5"}], "habitual": {"tipo": 600, "limite_euros": 150000}, "joven": {"tipo": 350, "limite_euros": 150000}}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2025-06-26", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.c), redacción original", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-06-27", "hasta": "2026-11-29", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.3", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)", "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"}]}, {"territorio": "valencia", "desde": "2025-01-01", "hasta": "2026-05-31", "general": 1000, "cobertura_maxima_euros": 1000000, "fuentes": [{"nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202&p=20231230&tn=1#a13"}]}, {"territorio": "valencia", "desde": "2026-06-01", "hasta": "2026-11-29", "general": 900, "cobertura_maxima_euros": 1000000, "fuentes": [{"nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"}]}], "fuentes_muebles": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión para bienes muebles. Art. 33.2.C.3.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}]}</script>
 <script>
 function toCents(value) {
   const amount = value.trim().replace(/\s*€$/, "");
@@ -179,10 +257,15 @@ function groupWhileEditing(value, caret) {
   return { value: formatted, caret: position };
 }
 
-function calculateTpo(data, { territory, date, price, declared, valuation, habitual }) {
+function rateQuota(base, rate) {
+  return (base * BigInt(rate) + 5000n) / 10000n;
+}
+
+function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles", young = false }) {
   const rule = data.reglas.find(item => item.territorio === territory
+    && (item.operacion ?? "inmuebles") === operation
     && item.desde <= date && date <= item.hasta);
-  if (!rule) throw new Error("La fecha o la comunidad seleccionada queda fuera de la cobertura verificada.");
+  if (!rule) throw new Error("La operación, el territorio o la fecha seleccionados quedan fuera de la cobertura verificada.");
   const priceCents = toCents(price);
   const declaredCents = declared === "" ? priceCents : toCents(declared);
   const valuationCents = toCents(valuation);
@@ -190,13 +273,18 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
     throw new Error("El precio y la valoración deben ser superiores a cero.");
   }
   const base = [priceCents, declaredCents, valuationCents].reduce((a, b) => a > b ? a : b);
-  const reduced = habitual && rule.habitual;
-  if (habitual && !rule.habitual) {
-    throw new Error("Este supuesto de vivienda habitual solo está disponible para Canarias.");
+  if (rule.cobertura_maxima_euros && base > BigInt(rule.cobertura_maxima_euros) * 100n) {
+    throw new Error("La vivienda supera 1.000.000 €. Esta simulación no cubre ese supuesto.");
   }
-  const rate = reduced && base <= BigInt(reduced.limite_euros) * 100n ? reduced.tipo : rule.general;
-  const quota = (base * BigInt(rate) + 5000n) / 10000n;
-  return { rule, base, quota, rate };
+  const benefit = young ? rule.joven : habitual ? rule.habitual : null;
+  if ((young || habitual) && !benefit) {
+    throw new Error("Este supuesto de vivienda habitual no está disponible para el territorio y la fecha indicados.");
+  }
+  const qualifies = benefit && base <= BigInt(benefit.limite_euros) * 100n;
+  const rate = qualifies && benefit.tipo !== undefined ? benefit.tipo : rule.general;
+  const gross = rateQuota(base, rate);
+  const bonus = qualifies && benefit.bonificacion ? rateQuota(gross, benefit.bonificacion) : 0n;
+  return { rule, base, quota: gross - bonus, rate, benefit, bonus };
 }
 
 if (typeof document !== "undefined") {
@@ -216,7 +304,7 @@ if (typeof document !== "undefined") {
     field.value = formatCents(toCents(value));
   }
 
-  for (const field of amounts) {
+  for (const field of document.querySelectorAll("[inputmode=decimal]")) {
     field.addEventListener("input", event => {
       field.setCustomValidity("");
       if (/^insertFrom/.test(event.inputType ?? "")) {
@@ -250,10 +338,27 @@ if (typeof document !== "undefined") {
   }
 
   function refresh() {
-    const canaryOption = scenario.options[1];
-    canaryOption.disabled = territory.value !== "canarias";
-    if (canaryOption.disabled) scenario.value = "general";
-    valuationLabel.textContent = form.elements.valuationKind.value === "reference"
+    const isMovable = territory.value === "catalunya";
+    const habitualOption = scenario.options[1];
+    habitualOption.disabled = !["canarias", "andalucia", "madrid"].includes(territory.value);
+    habitualOption.textContent = {
+      andalucia: "Andalucía · Vivienda habitual, supuesto general del 6 %",
+      canarias: "Canarias · Vivienda habitual sin otra vivienda",
+      madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
+    }[territory.value] ?? "Vivienda habitual";
+    scenario.options[0].disabled = isMovable;
+    scenario.options[2].disabled = !isMovable;
+    scenario.options[3].disabled = territory.value !== "andalucia";
+    if (scenario.selectedOptions[0].disabled) scenario.value = isMovable ? "muebles" : "general";
+    form.elements.valuationKind.disabled = isMovable;
+    document.querySelector("#habitual-note").hidden = territory.value !== "canarias";
+    document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
+    document.querySelector("#madrid-note").hidden = territory.value !== "madrid";
+    document.querySelector("#valuation-kind").hidden = isMovable;
+    document.querySelector("#territory-label").textContent = isMovable
+      ? "Comunidad de residencia habitual del comprador"
+      : "Comunidad donde está la vivienda";
+    valuationLabel.textContent = !isMovable && form.elements.valuationKind.value === "reference"
       ? "Valor de referencia catastral en la fecha de devengo"
       : "Valor de mercado en la fecha de devengo";
     output.replaceChildren();
@@ -269,25 +374,31 @@ if (typeof document !== "undefined") {
     try {
       amounts.forEach(finishAmount);
       const date = form.elements.devengo.value;
+      const isMovable = scenario.value === "muebles";
       const result = calculateTpo(data, {
         territory: territory.value, date,
         price: form.elements.price.value.trim(), declared: form.elements.declared.value.trim(),
-        valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual"
+        valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual",
+        young: scenario.value === "joven",
+        operation: isMovable ? "muebles" : "inmuebles"
       });
       const summary = document.createElement("strong");
       summary.textContent = `Cuota estimada · ${money(result.quota)}`;
       const calculation = document.createElement("p");
       const dateText = date.split("-").reverse().join("/");
-      const basis = form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
+      const basis = !isMovable && form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
       calculation.textContent = `${data.territorios[territory.value]} · Devengo ${dateText}. Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. La base es el mayor del precio, el valor declarado y el ${basis}.`;
       output.append(summary, calculation);
-      if (scenario.value === "habitual") {
+      if (result.benefit) {
         const limit = document.createElement("p");
-        limit.textContent = `Límite de base del 5 % para esta fecha: ${money(BigInt(result.rule.habitual.limite_euros) * 100n)}.`;
+        limit.textContent = `Límite de valor del beneficio: ${money(BigInt(result.benefit.limite_euros) * 100n)}.`;
+        if (result.benefit.bonificacion) {
+          limit.textContent += ` Bonificación aplicada: ${money(result.bonus)}.`;
+        }
         output.append(limit);
       }
       const sources = document.createElement("ul");
-      for (const source of [...result.rule.fuentes, ...data.fuentes_comunes]) {
+      for (const source of [...result.rule.fuentes, ...(isMovable ? data.fuentes_muebles : data.fuentes_comunes)]) {
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = source.url;
@@ -302,9 +413,151 @@ if (typeof document !== "undefined") {
   });
   refresh();
   form.hidden = false;
+
 }
 
 if (typeof module !== "undefined") module.exports = { calculateTpo, formatCents, groupWhileEditing, toCents };
+
+</script>
+<script>
+function applyScale(amount, scale) {
+  const [threshold, fixed, rate] = scale.findLast(([threshold]) => BigInt(threshold) <= amount);
+  return BigInt(fixed) + rateQuota(amount - BigInt(threshold), rate);
+}
+
+function calculateIrpfSavings(data, { year, savingsBase, stateSavingsMinimum, regionalSavingsMinimum }) {
+  const taxable = toCents(savingsBase || "0");
+  const stateMin = toCents(stateSavingsMinimum || "0");
+  const regionalMin = toCents(regionalSavingsMinimum || "0");
+  if (stateMin > taxable || regionalMin > taxable) {
+    throw new Error("El mínimo imputable al ahorro no puede superar su base liquidable.");
+  }
+  const scale = [...data.ahorro.tramos, data.ahorro.ultimo[year]];
+  const gross = applyScale(taxable, scale);
+  return { state: gross - applyScale(stateMin, scale), regional: gross - applyScale(regionalMin, scale) };
+}
+
+function calculateIsdFromBase(data, inputs) {
+  const base = toCents(inputs.liquidBase);
+  const assets = toCents(inputs.assets);
+  const gross = applyScale(base, data.tarifa);
+  const column = { I: 1, II: 1, III: 2, IV: 3 }[inputs.group];
+  if (!column) throw new Error("Selecciona un grupo de parentesco válido.");
+  const band = data.coeficientes.findIndex(([ceiling]) => ceiling === null || assets <= BigInt(ceiling));
+  const coefficient = data.coeficientes[band][column];
+  const multiplied = rateQuota(gross, coefficient);
+  let tax = multiplied;
+  if (band > 0) {
+    const previous = data.coeficientes[band - 1];
+    const previousTax = rateQuota(gross, previous[column]);
+    const limit = previousTax + assets - BigInt(previous[0]);
+    if (limit < tax) tax = limit;
+  }
+  return { gross, coefficient, multiplied, edgeAdjustment: multiplied - tax, tax,
+    ...calculateIsdBonus({ ...inputs, quota: formatCents(tax) }) };
+}
+
+function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regionalMinimum }) {
+  const regional = data.autonomicas[territory]?.[year];
+  if (!regional) throw new Error("Ejercicio y comunidad fuera de la cobertura verificada.");
+  const taxable = toCents(base);
+  const stateMin = toCents(stateMinimum);
+  const regionalMin = toCents(regionalMinimum);
+  if (stateMin > taxable || regionalMin > taxable) {
+    throw new Error("La parte del mínimo imputable a la base general no puede superar dicha base.");
+  }
+
+
+  return {
+    state: applyScale(taxable, data.estatal) - applyScale(stateMin, data.estatal),
+    regional: applyScale(taxable, regional) - applyScale(regionalMin, regional)
+  };
+}
+
+function calculateIsdBonus({ operation, date, group, quota, publicDocument, previousBonus }) {
+  if (date < "2023-09-06" || date > "2026-11-29") {
+    throw new Error("Fecha de devengo fuera de la cobertura verificada.");
+  }
+  const before = toCents(quota);
+  const eligible = operation === "herencia" ? ["I", "II", "III"].includes(group)
+    : ["I", "II"].includes(group) && publicDocument && !previousBonus;
+  const bonus = eligible ? rateQuota(before, 9990) : 0n;
+  return { eligible, bonus, after: before - bonus };
+}
+
+function bindCalculation(formId, calculate) {
+  const form = document.getElementById(formId);
+  const result = form.querySelector("output");
+  form.addEventListener("input", () => { result.textContent = ""; });
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+      result.textContent = calculate(new FormData(form));
+    } catch (error) {
+      result.textContent = error.message;
+    }
+  });
+  form.hidden = false;
+  return form;
+}
+
+if (typeof document !== "undefined") {
+  const euros = cents => `${formatCents(cents)} €`;
+  const irpfData = JSON.parse(document.getElementById("irpf-data").textContent);
+  const irpf = bindCalculation("irpf-form", fields => {
+    const inputs = Object.fromEntries(fields);
+    const general = calculateIrpfGeneral(irpfData, inputs);
+    const savings = calculateIrpfSavings(irpfData, inputs);
+    const total = general.state + general.regional + savings.state + savings.regional;
+    return `Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
+  });
+  function updateYears() {
+    const years = irpf.elements.year;
+    const previous = years.value;
+    const available = Object.keys(irpfData.autonomicas[irpf.elements.territory.value]).reverse();
+    years.replaceChildren(...available.map(year => new Option(year, year)));
+    if (available.includes(previous)) years.value = previous;
+    document.getElementById("irpf-ahorro-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_4-gravamen-base-liquidable-ahorro.html`;
+    document.getElementById("irpf-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html`;
+  }
+  irpf.elements.territory.addEventListener("change", updateYears);
+  irpf.elements.year.addEventListener("change", updateYears);
+  updateYears();
+
+  const isdData = JSON.parse(document.getElementById("isd-data").textContent);
+  const isd = bindCalculation("isd-form", fields => {
+    const inputs = {
+      ...Object.fromEntries(fields),
+      publicDocument: fields.has("publicDocument"),
+      previousBonus: fields.has("previousBonus")
+    };
+    const fromBase = inputs.mode === "base";
+    const result = fromBase ? calculateIsdFromBase(isdData, inputs) : calculateIsdBonus(inputs);
+    const { eligible, bonus, after } = result;
+    const label = eligible ? "Bonificación del 99,9 %" : "Bonificación por parentesco no aplicable con los datos indicados";
+    const detail = fromBase
+      ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
+      : "";
+    return `${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
+  });
+  function updateIsdMode() {
+    const fromBase = isd.elements.mode.value === "base";
+    for (const field of [isd.elements.liquidBase, isd.elements.assets, isd.elements.quota]) {
+      const enabled = field.name === "quota" ? !fromBase : fromBase;
+      field.disabled = !enabled;
+      field.closest("label").hidden = !enabled;
+    }
+  }
+  isd.elements.mode.addEventListener("change", updateIsdMode);
+  updateIsdMode();
+  const toggleDonation = () => { isd.querySelector("fieldset").hidden = isd.elements.operation.value !== "donacion"; };
+  isd.elements.operation.addEventListener("change", toggleDonation);
+  toggleDonation();
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { calculateIrpfGeneral, calculateIrpfSavings, calculateIsdBonus, calculateIsdFromBase };
+}
 
 </script>
 <script>
