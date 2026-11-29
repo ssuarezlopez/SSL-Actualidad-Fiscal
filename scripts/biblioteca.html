@@ -80,7 +80,7 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="tpo">
     <h2 id="tpo">Simulador de TPO</h2>
-    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia, Castilla-La Mancha y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña y Galicia desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Cataluña y Galicia desde 2025. Cobertura hasta el 29/11/2026.</p>
     <p class="metadata">Selecciona el territorio para ver la operación disponible. Para vivienda usada se calcula la adquisición de la vivienda completa por un único comprador, sin cargas deducibles. El tipo general se muestra antes de beneficios fiscales. La venta de bienes muebles se limita a operaciones ordinarias entre particulares y excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
@@ -124,11 +124,16 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="irpf">
     <h2 id="irpf">IRPF · Cuotas íntegras general y del ahorro</h2>
-    <p class="metadata">Canarias (2024 y 2025) y Comunidad de Madrid (2025). Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos y rentas exentas con progresividad. La estimación opcional de la cuota diferencial admite deducciones y pagos a cuenta ya determinados.</p>
+    <p class="metadata">Ejercicios 2024 y 2025 para Canarias, Comunidad de Madrid, Andalucía y Galicia. Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos y rentas exentas con progresividad. La estimación opcional de la cuota diferencial admite deducciones y pagos a cuenta ya determinados.</p>
     <form id="irpf-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Comunidad de residencia
-          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option></select>
+          <select name="territory">
+            <option value="canarias">Canarias</option>
+            <option value="madrid">Comunidad de Madrid</option>
+            <option value="andalucia">Andalucía</option>
+            <option value="galicia">Galicia</option>
+          </select>
         </label>
         <label>Ejercicio fiscal <select name="year" required></select></label>
         <label>Base liquidable general en euros <input name="base" inputmode="decimal" placeholder="Ej. 30.000,00" required></label>
@@ -244,6 +249,26 @@ summary {cursor: pointer; font-weight: 600}
       <output aria-live="polite"></output>
     </form>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a21">Ley 29/1987 · Tarifa y coeficientes, arts. 21 y 22</a> · <a href="https://www.gobiernodecanarias.org/boc/2023/175/001.html">BOC · Decreto-ley 5/2023, artículos 24 ter y 26 sexies del texto refundido</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a32">Ley 22/2009 · Punto de conexión, artículo 32</a> · <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a20">Canarias · Reducciones, arts. 20, 20 bis, 20 ter, 21, 22 ter y 26 ter</a></p>
+  </section>
+  <section class="panel" aria-labelledby="usufruct">
+    <h2 id="usufruct">Sucesiones y Donaciones · Usufructo y nuda propiedad</h2>
+    <p class="metadata">Valora ambos derechos al constituir un usufructo vitalicio o temporal simple. El resultado muestra el reparto del valor fiscal de la plena propiedad. La cuota y la consolidación del dominio requieren un cálculo distinto.</p>
+    <form id="usufruct-form" autocomplete="off" hidden>
+      <div class="form-grid">
+        <label>Valor fiscal de la plena propiedad en euros
+          <input name="value" inputmode="decimal" placeholder="Ej. 150.000,00" required>
+        </label>
+        <label>Tipo de usufructo
+          <select name="kind"><option value="vitalicio">Vitalicio</option><option value="temporal">Temporal</option></select>
+        </label>
+        <label><span id="usufruct-years">Edad del usufructuario al constituirse (años cumplidos)</span>
+          <input name="years" type="number" min="0" step="1" required>
+        </label>
+      </div>
+      <button type="submit">Valorar los derechos</button>
+      <output aria-live="polite"></output>
+    </form>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-1987-28141#a26">Ley 29/1987 · Artículo 26</a> · <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1991-27678#a49">Reglamento del impuesto · Artículo 49</a></p>
   </section>
 </main>
 <script type="application/json" id="isd-data">{{isddatos}}</script>
