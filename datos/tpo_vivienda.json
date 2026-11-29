@@ -6,7 +6,8 @@
     "andalucia": "Andalucía",
     "catalunya": "Cataluña",
     "valencia": "Comunitat Valenciana",
-    "galicia": "Galicia"
+    "galicia": "Galicia",
+    "castilla-la-mancha": "Castilla-La Mancha"
   },
   "fuentes_comunes": [
     {
@@ -194,6 +195,18 @@
         {
           "nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026",
           "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"
+        }
+      ]
+    },
+    {
+      "territorio": "castilla-la-mancha",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 900,
+      "fuentes": [
+        {
+          "nombre": "Ley 8/2013 de Castilla-La Mancha, artículo 19.1, tipo general",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=1#a19"
         }
       ]
     }
