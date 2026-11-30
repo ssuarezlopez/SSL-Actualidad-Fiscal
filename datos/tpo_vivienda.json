@@ -4,11 +4,173 @@
     "canarias": "Canarias",
     "madrid": "Comunidad de Madrid",
     "andalucia": "Andalucía",
+    "aragon": "Aragón",
+    "asturias": "Principado de Asturias",
+    "baleares": "Illes Balears",
+    "cantabria": "Cantabria",
     "catalunya": "Cataluña",
     "valencia": "Comunitat Valenciana",
+    "extremadura": "Extremadura",
     "galicia": "Galicia",
     "castilla-la-mancha": "Castilla-La Mancha",
+    "castilla-y-leon": "Castilla y León",
+    "la-rioja": "La Rioja",
     "murcia": "Región de Murcia"
+  },
+  "otras_operaciones": {
+    "prestamo": {
+      "label": "Préstamo simple entre particulares",
+      "connection": "Comunidad de residencia habitual del prestatario",
+      "note": "Se simula la constitución de un préstamo simple entre particulares sujeto y exento.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "fuentes": [
+            {
+              "nombre": "Texto refundido del ITPAJD, arts. 7.1.B, 8.d y 45.I.B.15",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a45"
+            },
+            {
+              "nombre": "Punto de conexión. Art. 33.2.C.5.ª de la Ley 22/2009",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"
+            }
+          ],
+          "exento": true
+        }
+      ]
+    },
+    "alquiler-vivienda": {
+      "label": "Arrendamiento estable de vivienda",
+      "connection": "Comunidad donde está la vivienda",
+      "note": "Se aplica la exención si el alquiler satisface la necesidad permanente de vivienda del arrendatario. Los alquileres de temporada y turísticos quedan fuera de este supuesto.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "fuentes": [
+            {
+              "nombre": "Texto refundido del ITPAJD, arts. 7.1.B, 8.f y 45.I.B.26",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a45"
+            },
+            {
+              "nombre": "Ley de Arrendamientos Urbanos, art. 2",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003#a2"
+            },
+            {
+              "nombre": "Punto de conexión. Art. 33.2.C.1.ª de la Ley 22/2009",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"
+            }
+          ],
+          "exento": true
+        }
+      ]
+    },
+    "fianza": {
+      "label": "Fianza personal independiente",
+      "connection": "Comunidad de residencia habitual o domicilio fiscal del acreedor",
+      "note": "Introduce la base liquidable de la fianza sujeta a TPO. Supuesto de constitución independiente, fuera de la actividad empresarial o profesional del fiador y sin el tratamiento unitario de las garantías del préstamo.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "tipo": 100,
+          "fuentes": [
+            {
+              "nombre": "Texto refundido del ITPAJD, arts. 7, 8.e, 11.1.b y 15.1",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"
+            }
+          ]
+        }
+      ]
+    },
+    "pension": {
+      "label": "Constitución onerosa de una pensión",
+      "connection": "Comunidad de residencia habitual o domicilio fiscal del pensionista",
+      "note": "Introduce la base liquidable ya calculada según el artículo 10.2.f. Si se ceden bienes a cambio de la pensión, comprueba también la tributación de esa cesión y la regla del artículo 14.6.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "tipo": 100,
+          "fuentes": [
+            {
+              "nombre": "Texto refundido del ITPAJD, arts. 8.g, 10.2.f, 11.1.b y 14.6",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"
+            }
+          ]
+        }
+      ]
+    },
+    "concesion-inmueble": {
+      "label": "Concesión administrativa sobre un inmueble",
+      "connection": "Comunidad donde radica el inmueble",
+      "note": "Supuesto canario de otorgamiento sobre un inmueble. Introduce la base liquidable de una concesión sujeta a TPO.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "tipo": 700,
+          "fuentes": [
+            {
+              "nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.b",
+              "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"
+            },
+            {
+              "nombre": "Texto refundido del ITPAJD, art. 13",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a13"
+            }
+          ],
+          "territorio": "canarias"
+        }
+      ]
+    },
+    "concesion-mueble": {
+      "label": "Concesión administrativa sobre un bien mueble",
+      "connection": "Comunidad donde radican los bienes de la concesión",
+      "note": "Supuesto canario de otorgamiento sobre un bien mueble. Introduce la base liquidable de una concesión sujeta a TPO.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "tipo": 550,
+          "fuentes": [
+            {
+              "nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.b",
+              "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"
+            },
+            {
+              "nombre": "Texto refundido del ITPAJD, art. 13",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a13"
+            }
+          ],
+          "territorio": "canarias"
+        }
+      ]
+    },
+    "opcion-inmueble": {
+      "label": "Opción de compra sobre un inmueble · Tipo general",
+      "connection": "Comunidad donde radica el inmueble",
+      "note": "Supuesto canario al tipo general. La base de la opción es el mayor importe entre su precio pactado y el 5 % de la base de la compraventa. Consulta si procede el tipo del 0 % para vivienda habitual.",
+      "rules": [
+        {
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "tipo": 100,
+          "fuentes": [
+            {
+              "nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.c",
+              "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"
+            },
+            {
+              "nombre": "Texto refundido del ITPAJD, art. 14.2",
+              "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a14"
+            }
+          ],
+          "territorio": "canarias"
+        }
+      ]
+    }
   },
   "fuentes_comunes": [
     {
@@ -21,6 +183,90 @@
     }
   ],
   "reglas": [
+    {
+      "territorio": "aragon",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "tramos": [[0,0,800],[40000000,3200000,850],[45000000,3625000,900],[50000000,4075000,950],[75000000,6450000,1000]],
+      "fuentes": [
+        {
+          "nombre": "Aragón · Decreto Legislativo 1/2005, art. 121-1",
+          "url": "https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006"
+        }
+      ]
+    },
+    {
+      "territorio": "asturias",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "tipo_segun_valor": [[30000000,800],[50000000,900],[null,1000]],
+      "fuentes": [
+        {
+          "nombre": "Asturias · Decreto Legislativo 2/2014, art. 26",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-945"
+        }
+      ]
+    },
+    {
+      "territorio": "baleares",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "tramos": [[0,0,800],[40000000,3200000,900],[60000000,5000000,1000],[100000000,9000000,1200],[200000000,21000000,1300]],
+      "fuentes": [
+        {
+          "nombre": "Illes Balears · Decreto Legislativo 1/2014, art. 10.a",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925"
+        }
+      ]
+    },
+    {
+      "territorio": "cantabria",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 900,
+      "fuentes": [
+        {
+          "nombre": "Cantabria · Decreto Legislativo 62/2008, art. 9",
+          "url": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028"
+        }
+      ]
+    },
+    {
+      "territorio": "castilla-y-leon",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "tramos": [[0,0,800],[25000000,2000000,1000]],
+      "fuentes": [
+        {
+          "nombre": "Castilla y León · Decreto Legislativo 1/2013, arts. 24 y 25",
+          "url": "https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"
+        }
+      ]
+    },
+    {
+      "territorio": "extremadura",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "tipo_segun_valor": [[36000000,800],[60000000,1000],[null,1100]],
+      "fuentes": [
+        {
+          "nombre": "Extremadura · Decreto Legislativo 1/2018, art. 36",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159"
+        }
+      ]
+    },
+    {
+      "territorio": "la-rioja",
+      "desde": "2025-01-01",
+      "hasta": "2026-11-29",
+      "general": 700,
+      "fuentes": [
+        {
+          "nombre": "La Rioja · Ley 10/2017, art. 44.1",
+          "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750"
+        }
+      ]
+    },
     {
       "territorio": "canarias",
       "operacion": "turismos",
@@ -210,8 +456,7 @@
       "territorio": "valencia",
       "desde": "2025-01-01",
       "hasta": "2026-05-31",
-      "general": 1000,
-      "cobertura_maxima_euros": 1000000,
+      "tipo_segun_valor": [[100000000,1000],[null,1100]],
       "fuentes": [
         {
           "nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026",
@@ -223,8 +468,7 @@
       "territorio": "valencia",
       "desde": "2026-06-01",
       "hasta": "2026-11-29",
-      "general": 900,
-      "cobertura_maxima_euros": 1000000,
+      "tipo_segun_valor": [[100000000,900],[null,1100]],
       "fuentes": [
         {
           "nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026",
