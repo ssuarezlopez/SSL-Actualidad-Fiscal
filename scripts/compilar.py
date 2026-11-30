@@ -100,10 +100,10 @@ def build():
     irpf = json.loads((ROOT / "datos" / "irpf_general.json").read_text(encoding="utf-8"))
     isd = {
         territory: json.loads((ROOT / "datos" / f"isd_{territory}.json").read_text(encoding="utf-8"))
-        for territory in ("estatal", "madrid", "andalucia")
+        for territory in ("estatal", "madrid", "andalucia", "galicia")
     }
     isd = {"canarias": isd["estatal"], "madrid": isd["madrid"], "andalucia": isd["andalucia"],
-           "castilla-y-leon": isd["estatal"]}
+           "castilla-y-leon": isd["estatal"], "galicia": {**isd["galicia"], "tarifa": isd["estatal"]["tarifa"]}}
     territories = tpo["territorios"]
     catalog_links = "\n".join(
         f'<li>{official_link(item["nombre"], item["url"])}<p>{escape(item["uso"])}</p></li>'

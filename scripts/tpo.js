@@ -60,6 +60,14 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
     if (rule.exento) return { rule, quota: 0n, exempt: true };
     const base = toCents(taxBase);
     if (base === 0n) throw new Error("Introduce una base liquidable superior a cero.");
+    if (rule.cuotas_por_base) {
+      const bracket = rule.cuotas_por_base.find(([ceiling]) => base <= BigInt(ceiling));
+      if (bracket) return { rule, base, quota: BigInt(bracket[1]) };
+      const step = BigInt(rule.fraccion_base_centimos);
+      const fractions = (base + step - 1n) / step;
+      const quota = (fractions * BigInt(rule.cuota_fraccion_milesimas_centimo) + 500n) / 1000n;
+      return { rule, base, quota };
+    }
     return { rule, base, rate: rule.tipo, quota: rateQuota(base, rule.tipo) };
   }
   const rule = data.reglas.find(item => item.territorio === territory
@@ -230,6 +238,8 @@ if (typeof document !== "undefined") {
       let ruleDetail = "Cuota fija según la antigüedad y cilindrada del turismo.";
       if (result.exempt) {
         ruleDetail = extraOperation.note;
+      } else if (result.rule.cuotas_por_base) {
+        ruleDetail = `Escala supletoria de arrendamientos aplicada a una base liquidable de ${money(result.base)}.`;
       } else if (extraOperation) {
         ruleDetail = `Base liquidable de ${money(result.base)} × ${percent.format(result.rate / 10000)}.`;
       } else if (result.rule.tramos) {

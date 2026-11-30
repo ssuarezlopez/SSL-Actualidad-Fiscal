@@ -6,6 +6,7 @@
     <p class="metadata" data-note="madrid" hidden>Madrid · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Se simulan donaciones de personas físicas. Para el grupo III se supone que la cuota introducida o calculada corresponde íntegramente a bienes declarados en plazo o, fuera de plazo, sin requerimiento previo.</p>
     <p class="metadata" data-note="andalucia" hidden>Andalucía · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Selecciona el grupo que corresponda tras aplicar, en su caso, las equiparaciones del artículo 26 de la Ley 5/2021. En donaciones se cubre una sola entrega.</p>
     <p class="metadata" data-note="castilla-y-leon" hidden>Castilla y León · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. La bonificación exige el parentesco previsto en los artículos 17 bis, 20 bis y 22 del Decreto Legislativo 1/2013.</p>
+    <p class="metadata" data-note="galicia" hidden>Galicia · Devengos del 01/01/2025 al 29/11/2026. En herencias puedes partir de la base imponible y calcular las reducciones por parentesco y discapacidad. En donaciones ordinarias, la escritura pública modifica la tarifa de los grupos I y II. Quedan fuera los pactos sucesorios y contratos de vitalicio.</p>
     <form class="isd-form" data-operation="{{operacionisd}}" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Normativa autonómica aplicable
@@ -78,7 +79,7 @@
             <option value="other">Otro bien o derecho</option>
           </select>
         </label>
-        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.</label>
+        <label class="check"><input type="checkbox" name="publicDocument"> <span data-public-document-label>La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.</span></label>
         <p class="metadata" data-note="madrid-document" hidden>Si en Madrid se elevó a público un documento privado, la formalización debe haberse realizado en el plazo voluntario para declarar. Marca la casilla de origen de fondos también si ese requisito no es exigible.</p>
         <p class="metadata" data-note="andalucia-document" hidden>Desde 2026, en Andalucía las donaciones de más de 5.000 € deben cumplir las reglas de entrega o plazo del artículo 40. Para dinero y otros activos del artículo 12, el plazo máximo para formalizar el documento público es de un mes desde la entrega.</p>
         <label class="check" hidden><input type="checkbox" name="privateDocumentAllowed" disabled> La donación consta en documento privado y su eficacia permite prescindir de documento público.</label>
@@ -93,6 +94,7 @@
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a23">Madrid · Tarifa, coeficientes y bonificaciones, arts. 23 a 25</a> · <a href="https://www.boe.es/eli/es-md/l/2022/10/24/7">Madrid · Ley 7/2022, redacción aplicable hasta el 30/06/2025</a> · <a href="https://www.boe.es/eli/es-md/l/2025/06/25/2">Madrid · Ley 2/2025, aplicable desde el 01/07/2025</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a3-9">Andalucía · Ley 5/2021, arts. 37 a 40</a> · <a href="https://www.juntadeandalucia.es/boja/2025/251/2">Andalucía · Ley 8/2025, modificación aplicable desde el 01/01/2026</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254">Castilla y León · Decreto Legislativo 1/2013, arts. 17 bis, 20 bis y 22</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161#a6">Galicia · Decreto Legislativo 1/2011, arts. 6 y 9 a 11</a></p>
     <details {{anclausufructo}}>
       <summary>Valorar usufructo y nuda propiedad</summary>
       <p class="metadata">Valora ambos derechos al constituir un usufructo vitalicio o temporal simple. El resultado muestra el reparto del valor fiscal de la plena propiedad. La cuota y la consolidación del dominio requieren un cálculo distinto.</p>

@@ -21,34 +21,41 @@ El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
 La biblioteca ofrece cuatro simuladores. Los formularios calculan en el navegador
 y no transmiten los datos introducidos.
 
-- **IRPF.** Ejercicios 2024 y 2025 para las 15 comunidades de régimen común.
+- **IRPF.** Ejercicios 2024 y 2025 para las 15 comunidades de régimen común y
+  estimación de 2026 para Canarias.
   Calcula cuotas íntegras estatal y autonómica de las bases general y del ahorro.
   Admite mínimos ya determinados y calcula el mínimo individual ordinario por edad.
   Si el único rendimiento es un salario ordinario, puede partir de la nómina bruta
   anual y de las cotizaciones deducibles para calcular los gastos generales y
   la reducción por trabajo. La estimación de la cuota diferencial admite deducciones
   y pagos a cuenta ya determinados e incorpora, en el supuesto de salario cubierto,
-  la deducción por trabajo de 2025. Incluye el cálculo de maternidad para un hijo.
-  El formulario detalla el alcance de estos supuestos.
+  la deducción por trabajo del ejercicio cuando proceda. Incluye maternidad para
+  un hijo y el régimen de anualidades por alimentos de los artículos 64 y 75.
+  El modo de alquiler calcula el rendimiento de un solo inmueble como única
+  renta general, el límite de financiación y reparaciones y la reducción por
+  vivienda según la fecha del contrato y el supuesto acreditado.
 - **TPO.** Incluye la compraventa ordinaria de vivienda usada al tipo general en las
   15 comunidades de régimen común, con tramos marginales o tipo sobre todo el
   importe según la comunidad. Conserva los supuestos de vivienda habitual ya
   incorporados, los bienes muebles ordinarios en Canarias, Cataluña, Galicia y
   Madrid, y los turismos usados de combustión en Canarias. Cubre el préstamo simple,
-  el alquiler estable de vivienda, la fianza personal independiente y la
+  el alquiler estable de vivienda, los arrendamientos de inmuebles sujetos y no
+  exentos antes de bonificaciones, la fianza personal independiente y la
   constitución onerosa de pensiones en régimen común. En Canarias añade concesiones
-  sobre bienes muebles o inmuebles y opciones de compra inmobiliarias al tipo
-  general. En Cataluña, la estimación de la vivienda puede diferir del modelo 600
+  sobre bienes muebles o inmuebles y opciones de compra y subastas inmobiliarias
+  al tipo general. En Cataluña, la estimación de la vivienda puede diferir del modelo 600
   por el redondeo del tipo medio.
 - **Sucesiones y Donaciones.** Cada operación tiene su propio formulario. Ambos
   comparten tarifa, coeficientes, reglas territoriales y valoración de usufructo y
   nuda propiedad al constituirse los derechos. Se cubren Canarias, Madrid,
-  Andalucía y Castilla y León, con fechas y requisitos visibles al seleccionar
+  Andalucía, Castilla y León y Galicia, con fechas y requisitos visibles al seleccionar
   el territorio. Castilla y León parte de la base liquidable o de la cuota previa
   e incluye la bonificación del 99 % cuando proceda. En Canarias también se puede
   partir de la base imponible para calcular las reducciones cubiertas por
   parentesco, edad, discapacidad, vivienda habitual heredada, seguro de vida o
-  donación dineraria para primera vivienda.
+  donación dineraria para primera vivienda. En Galicia se incluyen las reducciones
+  por parentesco y discapacidad en herencias y la elección de tarifa según
+  parentesco y formalización en escritura pública de la donación ordinaria.
 
 Cada regla delimita los ejercicios, los devengos y los supuestos contrastados.
 Antes de ampliar un período, comprueba las fuentes oficiales, las fechas de

@@ -18,6 +18,29 @@
     "murcia": "Región de Murcia"
   },
   "otras_operaciones": {
+    "arrendamiento-no-exento": {
+      "label": "Arrendamiento de inmueble sujeto y no exento",
+      "connection": "Comunidad donde radica el inmueble",
+      "note": "Introduce la base liquidable del arrendamiento sujeto a TPO. Si consta la duración, se toma la renta total de todo el período. Se calcula la cuota antes de bonificaciones territoriales. Para vivienda estable, usa el supuesto exento.",
+      "rules": [
+        {"territorio": "andalucia", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 30,
+          "fuentes": [{"nombre": "Andalucía · Ley 5/2021, art. 42", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915"}]},
+        {"territorio": "catalunya", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 50,
+          "fuentes": [{"nombre": "Cataluña · Decreto Legislativo 1/2024, art. 641-6", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951"}]},
+        {"desde": "2025-01-01", "hasta": "2026-11-29", "cuotas_por_base": [[3005,9],[6010,18],[12020,39],[24040,78],[48081,168],[96162,337],[192324,721],[384648,1442],[769295,3077]],
+          "fraccion_base_centimos": 601, "cuota_fraccion_milesimas_centimo": 2404,
+          "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 10.2.e y 12.1, escala supletoria", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a12"}]}
+      ]
+    },
+    "subasta-inmueble": {
+      "label": "Adjudicación de inmueble en subasta · Tipo general",
+      "connection": "Comunidad donde radica el inmueble",
+      "note": "Subasta judicial, administrativa o notarial sujeta a TPO en Canarias. Introduce la base liquidable ya determinada. Consulta si procede el tipo reducido para vivienda habitual.",
+      "rules": [
+        {"territorio": "canarias", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 700,
+          "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.f", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}]}
+      ]
+    },
     "prestamo": {
       "label": "Préstamo simple entre particulares",
       "connection": "Comunidad de residencia habitual del prestatario",
