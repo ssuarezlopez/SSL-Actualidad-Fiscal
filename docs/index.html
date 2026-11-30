@@ -111,7 +111,7 @@ summary {cursor: pointer; font-weight: 600}
     <h2 id="tpo">Simulador de TPO</h2>
     <p><strong>Vivienda usada:</strong> tarifa general en las 15 comunidades de régimen común desde 2025 y en Andalucía desde 2022. <strong>Bienes muebles:</strong> Canarias, Cataluña, Galicia y Madrid desde 2025. <strong>Turismos usados de combustión:</strong> Canarias desde 2025. Cobertura hasta el 29/11/2026.</p>
     <p class="metadata">Para vivienda usada se calcula la adquisición completa por un único comprador, sin cargas deducibles. Las operaciones de bienes muebles y turismos son compraventas entre particulares. El supuesto general de bienes muebles excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
-    <details><summary>Cobertura de otras operaciones</summary><p>Préstamo simple entre particulares, alquiler estable de vivienda, fianza independiente y constitución onerosa de pensión en las 15 comunidades de régimen común. En Canarias también se cubre el otorgamiento de concesiones sobre inmuebles o bienes muebles y las opciones de compra de inmuebles al tipo general. Consulta el supuesto antes de calcular la cuota.</p></details>
+    <details><summary>Cobertura de otras operaciones</summary><p>Préstamo simple entre particulares, arrendamientos de inmuebles, fianza independiente y constitución onerosa de pensión en las 15 comunidades de régimen común. En Canarias también se cubre el otorgamiento de concesiones sobre inmuebles o bienes muebles y las opciones de compra y subastas inmobiliarias al tipo general. Consulta el supuesto antes de calcular la cuota.</p></details>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
       <div class="form-grid">
@@ -128,7 +128,7 @@ summary {cursor: pointer; font-weight: 600}
             <option value="muebles">Compraventa de bienes muebles entre particulares</option>
             <option value="joven">Andalucía · Vivienda habitual de comprador menor de 35 años</option>
             <option value="turismos">Compraventa de un turismo usado de combustión</option>
-            <option value="prestamo">Préstamo simple entre particulares</option><option value="alquiler-vivienda">Arrendamiento estable de vivienda</option><option value="fianza">Fianza personal independiente</option><option value="pension">Constitución onerosa de una pensión</option><option value="concesion-inmueble">Concesión administrativa sobre un inmueble</option><option value="concesion-mueble">Concesión administrativa sobre un bien mueble</option><option value="opcion-inmueble">Opción de compra sobre un inmueble · Tipo general</option>
+            <option value="arrendamiento-no-exento">Arrendamiento de inmueble sujeto y no exento</option><option value="subasta-inmueble">Adjudicación de inmueble en subasta · Tipo general</option><option value="prestamo">Préstamo simple entre particulares</option><option value="alquiler-vivienda">Arrendamiento estable de vivienda</option><option value="fianza">Fianza personal independiente</option><option value="pension">Constitución onerosa de una pensión</option><option value="concesion-inmueble">Concesión administrativa sobre un inmueble</option><option value="concesion-mueble">Concesión administrativa sobre un bien mueble</option><option value="opcion-inmueble">Opción de compra sobre un inmueble · Tipo general</option>
           </select>
         </label>
         <label id="valuation-kind">Valoración del inmueble
@@ -171,7 +171,7 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="irpf">
     <h2 id="irpf">Simulador de IRPF</h2>
-    <p class="metadata">Cuotas estatal y autonómica de 2024 y 2025 en las 15 comunidades de régimen común. Parte de tus bases liquidables o del salario bruto si es tu única renta. Puedes calcular el mínimo individual ordinario o indicar los mínimos aplicables a tu caso.</p>
+    <p class="metadata">Cuotas estatal y autonómica de 2024 y 2025 en las 15 comunidades de régimen común. En Canarias también puedes estimar 2026. Parte de tus bases liquidables, del salario como única renta o del alquiler de una vivienda como única renta general.</p>
     <form id="irpf-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Comunidad de residencia
@@ -179,7 +179,7 @@ summary {cursor: pointer; font-weight: 600}
         </label>
         <label>Ejercicio fiscal <select name="year" required></select></label>
         <label>Punto de partida
-          <select name="incomeMode"><option value="bases">Bases liquidables ya calculadas</option><option value="employment">Salario como única renta</option></select>
+          <select name="incomeMode"><option value="bases">Bases liquidables ya calculadas</option><option value="employment">Salario como única renta</option><option value="rental">Alquiler de una vivienda como única renta general</option></select>
         </label>
         <label>Base liquidable general en euros <input name="base" inputmode="decimal" placeholder="Ej. 30.000,00" required></label>
         <label hidden>Salario íntegro anual sujeto a IRPF <input name="workGross" inputmode="decimal" placeholder="Ej. 25.000,00" required disabled></label>
@@ -191,8 +191,34 @@ summary {cursor: pointer; font-weight: 600}
         <label>Parte del mínimo estatal imputable a la base general <input name="stateMinimum" inputmode="decimal" required></label>
         <label>Parte del mínimo autonómico imputable a la base general <input name="regionalMinimum" inputmode="decimal" required></label>
       </div>
-      <p id="irpf-employment-note" class="metadata" hidden>Para salario ordinario en declaración individual, sin otros rendimientos, cotizaciones especiales, gastos adicionales ni reducciones de la base liquidable. Al estimar la cuota diferencial, se aplica la deducción por rendimientos del trabajo vigente en 2025 cuando procede. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a19">Ley del IRPF · Arts. 19 y 20</a> · <a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo.html">AEAT · Deducción por rendimientos del trabajo en 2025, DA 61.ª</a></p>
-      <p id="irpf-minimum-note" class="metadata" hidden>Disponible en declaración individual sin discapacidad y sin mínimo por ascendientes o descendientes. <a id="irpf-minimum-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Mínimos por ejercicio y comunidad</a></p>
+      <p id="irpf-2026-note" class="metadata" hidden>Estimación de Canarias con las normas publicadas hasta el 30/11/2026. La cuota diferencial admite las deducciones autonómicas ya calculadas.</p>
+      <p id="irpf-employment-note" class="metadata" hidden>Para salario ordinario en declaración individual, sin otros rendimientos, cotizaciones especiales, gastos adicionales ni reducciones de la base liquidable. La estimación de la cuota diferencial aplica la deducción por rendimientos del trabajo de 2025 o 2026 cuando procede. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a19">Ley del IRPF · Arts. 19 y 20</a> · <a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2026-3810#a28">RDL 5/2026 · Deducción por trabajo de 2026</a></p>
+      <fieldset id="irpf-rental" hidden disabled>
+        <legend>Rendimiento del alquiler</legend>
+        <p class="metadata">Introduce los importes fiscales que correspondan a tu participación en un único inmueble. Este supuesto parte de un alquiler activo todo el ejercicio o desde la adquisición en el mismo ejercicio, sin períodos de imputación inmobiliaria, arrendamiento a familiares, saldos pendientes ni reducciones de la base general.</p>
+        <div class="form-grid">
+          <label>Fecha del contrato <input name="rentalContractDate" type="date" required></label>
+          <label>Ingresos íntegros del ejercicio <input name="rentalGross" inputmode="decimal" placeholder="Ej. 12.000,00" required></label>
+          <label>Intereses, financiación, reparación y conservación del ejercicio <input name="rentalLimitedCosts" inputmode="decimal" placeholder="0,00"></label>
+          <label>Otros gastos deducibles, incluida la amortización fiscal <input name="rentalOtherCosts" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="rentalQualifies"> El contrato se destina a vivienda permanente, cumple los requisitos legales y los rendimientos se declaran antes del inicio de un procedimiento de comprobación.</label>
+        <div class="form-grid">
+          <label hidden>Supuesto acreditado de reducción
+            <select name="rentalScenario" disabled>
+              <option value="general">50 % · General</option>
+              <option value="rehabilitacion">60 % · Rehabilitación fiscal en los dos años anteriores al contrato</option>
+              <option value="social">70 % · Alquiler social, alojamiento vulnerable o programa público con renta limitada</option>
+              <option value="joven">70 % · Primer alquiler a arrendatario de 18 a 35 años en zona tensionada</option>
+              <option value="rebaja">90 % · Nuevo contrato del mismo arrendador en zona tensionada con rebaja superior al 5 %</option>
+            </select>
+          </label>
+          <label hidden>Renta anterior actualizada <input name="rentalOldRent" inputmode="decimal" required disabled></label>
+          <label hidden>Renta inicial del nuevo contrato <input name="rentalNewRent" inputmode="decimal" required disabled></label>
+        </div>
+        <p class="metadata">Selecciona el supuesto de mayor porcentaje cuyos requisitos se cumplan. Indica ambas rentas con la misma periodicidad para comprobar la rebaja. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a23">Ley del IRPF · Art. 23</a> · <a href="https://www.boe.es/eli/es/l/2023/05/24/12">Ley 12/2023 · Régimen transitorio</a></p>
+      </fieldset>
+      <p id="irpf-minimum-note" class="metadata" hidden>Disponible en declaración individual sin discapacidad y sin mínimo por ascendientes o descendientes. <a id="irpf-minimum-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">Mínimos por ejercicio y comunidad</a></p>
       <details id="irpf-savings">
         <summary>Base del ahorro</summary>
         <div class="form-grid">
@@ -200,6 +226,12 @@ summary {cursor: pointer; font-weight: 600}
           <label>Parte del mínimo estatal imputable al ahorro <input name="stateSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
           <label>Parte del mínimo autonómico imputable al ahorro <input name="regionalSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
         </div>
+      </details>
+      <details>
+        <summary>Anualidades por alimentos a los hijos</summary>
+        <label class="check"><input type="checkbox" name="useAnnualities"> Las anualidades cumplen los requisitos legales y carezco del derecho al mínimo por descendientes por los hijos a los que se abonan.</label>
+        <label hidden>Importe anual satisfecho <input name="annualities" inputmode="decimal" required disabled></label>
+        <p class="metadata">Incluye los importes fijados judicialmente o por convenio regulador con la formalización legal exigida. Introduce el mínimo aplicable sin sumar el incremento de 1.980 €: el simulador lo incorpora si procede. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a64">Ley del IRPF · Arts. 64 y 75</a></p>
       </details>
       <details>
         <summary>Estimar la cuota diferencial</summary>
@@ -228,8 +260,8 @@ summary {cursor: pointer; font-weight: 600}
       <button type="submit">Calcular IRPF</button>
       <output aria-live="polite"></output>
     </form>
-    <details><summary>Cobertura del IRPF</summary><p>Para actividades económicas, alquileres, ganancias o pérdidas patrimoniales y otras rentas, introduce las bases ya calculadas. La cuota diferencial admite las deducciones que hayas calculado. Quedan fuera Ceuta y Melilla, los regímenes forales, las anualidades por alimentos y las rentas exentas con progresividad.</p></details>
-    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala del ahorro, arts. 66 y 76</a></p>
+    <details><summary>Cobertura del IRPF</summary><p>Para actividades económicas, ganancias o pérdidas patrimoniales y supuestos de alquiler distintos de los descritos, introduce las bases ya calculadas. La cuota diferencial admite las deducciones que hayas calculado. Quedan por incorporar Ceuta y Melilla y las rentas exentas con progresividad.</p></details>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">Escala del ahorro, arts. 66 y 76</a></p>
     <p id="irpf-catalunya-source" hidden><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951">Código tributario de Cataluña · art. 611-1</a> · <a href="https://www.boe.es/eli/es-ct/dl/2025/03/25/5">Decreto-ley 5/2025 · cambio de escala desde 2025</a></p>
   </section>
   <span id="isd"></span>
@@ -241,10 +273,11 @@ summary {cursor: pointer; font-weight: 600}
     <p class="metadata" data-note="madrid" hidden>Madrid · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Se simulan donaciones de personas físicas. Para el grupo III se supone que la cuota introducida o calculada corresponde íntegramente a bienes declarados en plazo o, fuera de plazo, sin requerimiento previo.</p>
     <p class="metadata" data-note="andalucia" hidden>Andalucía · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Selecciona el grupo que corresponda tras aplicar, en su caso, las equiparaciones del artículo 26 de la Ley 5/2021. En donaciones se cubre una sola entrega.</p>
     <p class="metadata" data-note="castilla-y-leon" hidden>Castilla y León · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. La bonificación exige el parentesco previsto en los artículos 17 bis, 20 bis y 22 del Decreto Legislativo 1/2013.</p>
+    <p class="metadata" data-note="galicia" hidden>Galicia · Devengos del 01/01/2025 al 29/11/2026. En herencias puedes partir de la base imponible y calcular las reducciones por parentesco y discapacidad. En donaciones ordinarias, la escritura pública modifica la tarifa de los grupos I y II. Quedan fuera los pactos sucesorios y contratos de vitalicio.</p>
     <form class="isd-form" data-operation="herencia" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Normativa autonómica aplicable
-          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="castilla-y-leon">Castilla y León</option></select>
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="castilla-y-leon">Castilla y León</option><option value="galicia">Galicia</option></select>
         </label>
         <label>Fecha de devengo
           <input name="date" type="date" min="2023-09-06" max="2026-11-29" required>
@@ -313,7 +346,7 @@ summary {cursor: pointer; font-weight: 600}
             <option value="other">Otro bien o derecho</option>
           </select>
         </label>
-        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.</label>
+        <label class="check"><input type="checkbox" name="publicDocument"> <span data-public-document-label>La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.</span></label>
         <p class="metadata" data-note="madrid-document" hidden>Si en Madrid se elevó a público un documento privado, la formalización debe haberse realizado en el plazo voluntario para declarar. Marca la casilla de origen de fondos también si ese requisito no es exigible.</p>
         <p class="metadata" data-note="andalucia-document" hidden>Desde 2026, en Andalucía las donaciones de más de 5.000 € deben cumplir las reglas de entrega o plazo del artículo 40. Para dinero y otros activos del artículo 12, el plazo máximo para formalizar el documento público es de un mes desde la entrega.</p>
         <label class="check" hidden><input type="checkbox" name="privateDocumentAllowed" disabled> La donación consta en documento privado y su eficacia permite prescindir de documento público.</label>
@@ -328,6 +361,7 @@ summary {cursor: pointer; font-weight: 600}
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a23">Madrid · Tarifa, coeficientes y bonificaciones, arts. 23 a 25</a> · <a href="https://www.boe.es/eli/es-md/l/2022/10/24/7">Madrid · Ley 7/2022, redacción aplicable hasta el 30/06/2025</a> · <a href="https://www.boe.es/eli/es-md/l/2025/06/25/2">Madrid · Ley 2/2025, aplicable desde el 01/07/2025</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a3-9">Andalucía · Ley 5/2021, arts. 37 a 40</a> · <a href="https://www.juntadeandalucia.es/boja/2025/251/2">Andalucía · Ley 8/2025, modificación aplicable desde el 01/01/2026</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254">Castilla y León · Decreto Legislativo 1/2013, arts. 17 bis, 20 bis y 22</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161#a6">Galicia · Decreto Legislativo 1/2011, arts. 6 y 9 a 11</a></p>
     <details id="usufruct">
       <summary>Valorar usufructo y nuda propiedad</summary>
       <p class="metadata">Valora ambos derechos al constituir un usufructo vitalicio o temporal simple. El resultado muestra el reparto del valor fiscal de la plena propiedad. La cuota y la consolidación del dominio requieren un cálculo distinto.</p>
@@ -358,10 +392,11 @@ summary {cursor: pointer; font-weight: 600}
     <p class="metadata" data-note="madrid" hidden>Madrid · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Se simulan donaciones de personas físicas. Para el grupo III se supone que la cuota introducida o calculada corresponde íntegramente a bienes declarados en plazo o, fuera de plazo, sin requerimiento previo.</p>
     <p class="metadata" data-note="andalucia" hidden>Andalucía · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. Selecciona el grupo que corresponda tras aplicar, en su caso, las equiparaciones del artículo 26 de la Ley 5/2021. En donaciones se cubre una sola entrega.</p>
     <p class="metadata" data-note="castilla-y-leon" hidden>Castilla y León · Devengos del 01/01/2025 al 29/11/2026. Parte de la base liquidable tras aplicar las reducciones o de la cuota previa. La bonificación exige el parentesco previsto en los artículos 17 bis, 20 bis y 22 del Decreto Legislativo 1/2013.</p>
+    <p class="metadata" data-note="galicia" hidden>Galicia · Devengos del 01/01/2025 al 29/11/2026. En herencias puedes partir de la base imponible y calcular las reducciones por parentesco y discapacidad. En donaciones ordinarias, la escritura pública modifica la tarifa de los grupos I y II. Quedan fuera los pactos sucesorios y contratos de vitalicio.</p>
     <form class="isd-form" data-operation="donacion" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Normativa autonómica aplicable
-          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="castilla-y-leon">Castilla y León</option></select>
+          <select name="territory"><option value="canarias">Canarias</option><option value="madrid">Comunidad de Madrid</option><option value="andalucia">Andalucía</option><option value="castilla-y-leon">Castilla y León</option><option value="galicia">Galicia</option></select>
         </label>
         <label>Fecha de devengo
           <input name="date" type="date" min="2023-09-06" max="2026-11-29" required>
@@ -430,7 +465,7 @@ summary {cursor: pointer; font-weight: 600}
             <option value="other">Otro bien o derecho</option>
           </select>
         </label>
-        <label class="check"><input type="checkbox" name="publicDocument"> La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.</label>
+        <label class="check"><input type="checkbox" name="publicDocument"> <span data-public-document-label>La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.</span></label>
         <p class="metadata" data-note="madrid-document" hidden>Si en Madrid se elevó a público un documento privado, la formalización debe haberse realizado en el plazo voluntario para declarar. Marca la casilla de origen de fondos también si ese requisito no es exigible.</p>
         <p class="metadata" data-note="andalucia-document" hidden>Desde 2026, en Andalucía las donaciones de más de 5.000 € deben cumplir las reglas de entrega o plazo del artículo 40. Para dinero y otros activos del artículo 12, el plazo máximo para formalizar el documento público es de un mes desde la entrega.</p>
         <label class="check" hidden><input type="checkbox" name="privateDocumentAllowed" disabled> La donación consta en documento privado y su eficacia permite prescindir de documento público.</label>
@@ -445,6 +480,7 @@ summary {cursor: pointer; font-weight: 600}
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a23">Madrid · Tarifa, coeficientes y bonificaciones, arts. 23 a 25</a> · <a href="https://www.boe.es/eli/es-md/l/2022/10/24/7">Madrid · Ley 7/2022, redacción aplicable hasta el 30/06/2025</a> · <a href="https://www.boe.es/eli/es-md/l/2025/06/25/2">Madrid · Ley 2/2025, aplicable desde el 01/07/2025</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a3-9">Andalucía · Ley 5/2021, arts. 37 a 40</a> · <a href="https://www.juntadeandalucia.es/boja/2025/251/2">Andalucía · Ley 8/2025, modificación aplicable desde el 01/01/2026</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254">Castilla y León · Decreto Legislativo 1/2013, arts. 17 bis, 20 bis y 22</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161#a6">Galicia · Decreto Legislativo 1/2011, arts. 6 y 9 a 11</a></p>
     <details >
       <summary>Valorar usufructo y nuda propiedad</summary>
       <p class="metadata">Valora ambos derechos al constituir un usufructo vitalicio o temporal simple. El resultado muestra el reparto del valor fiscal de la plena propiedad. La cuota y la consolidación del dominio requieren un cálculo distinto.</p>
@@ -468,9 +504,9 @@ summary {cursor: pointer; font-weight: 600}
   </section>
 
 </main>
-<script type="application/json" id="isd-data">{"canarias": {"tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10500, 16676, 21000], [402077098, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}, "madrid": {"tarifa": [[0, 0, 765], [831320, 63596, 850], [1600135, 128945, 935], [2400201, 203751, 1020], [3200270, 285358, 1105], [4000336, 373766, 1190], [4800404, 468974, 1275], [5600471, 570982, 1360], [6400539, 679792, 1445], [7200605, 795401, 1530], [8000673, 917812, 1615], [11994758, 1562856, 1870], [15988845, 2309751, 2125], [23977016, 4007237, 2550], [39940859, 8078017, 2975], [79881720, 19960423, 3400]], "coeficientes": [[40300000, 10000, 15882, 20000], [200800000, 10500, 16676, 21000], [402100000, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}, "andalucia": {"tarifa": [[0, 0, 700], [800000, 56000, 800], [1500000, 112000, 1000], [3000000, 262000, 1200], [5000000, 502000, 1400], [7000000, 782000, 1600], [10000000, 1262000, 1800], [15000000, 2162000, 2000], [20000000, 3162000, 2200], [40000000, 7562000, 2400], [80000000, 17162000, 2600]], "coeficientes": [[null, 10000, 15000, 19000]]}, "castilla-y-leon": {"tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10500, 16676, 21000], [402077098, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}}</script>
-<script type="application/json" id="irpf-data">{"estatal": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250], [30000000, 6295075, 2450]], "ahorro": {"tramos": [[0, 0, 950], [600000, 57000, 1050], [5000000, 519000, 1150], [20000000, 2244000, 1350]], "ultimo": {"2024": [30000000, 3594000, 1400], "2025": [30000000, 3594000, 1500]}}, "autonomicas": {"canarias": {"2024": [[0, 0, 900], [1346500, 121185, 1150], [1902200, 185091, 1400], [3518500, 411373, 1850], [5638200, 803517, 2350], [9135000, 1625265, 2500], [12120000, 2371515, 2600]], "2025": [[0, 0, 900], [1374800, 123732, 1150], [1942200, 188983, 1400], [3592400, 420011, 1850], [5756600, 820388, 2350], [9326800, 1659385, 2500], [12374500, 2421310, 2600]]}, "andalucia": {"2024": [[0, 0, 950], [1300000, 123500, 1200], [2110000, 220700, 1500], [3520000, 432200, 1850], [6000000, 891000, 2250]], "2025": [[0, 0, 950], [1300000, 123500, 1200], [2110000, 220700, 1500], [3520000, 432200, 1850], [6000000, 891000, 2250]]}, "aragon": {"2024": [[0, 0, 950], [1307250, 124189, 1200], [2121000, 221839, 1500], [3696000, 458089, 1850], [5250000, 745579, 2050], [6000000, 899329, 2300], [8000000, 1359329, 2400], [9000000, 1599329, 2500], [13000000, 2599329, 2550]], "2025": [[0, 0, 950], [1307250, 124189, 1200], [2121000, 221839, 1500], [3696000, 458089, 1850], [5250000, 745579, 2050], [6000000, 899329, 2300], [8000000, 1359329, 2400], [9000000, 1599329, 2500], [13000000, 2599329, 2550]]}, "asturias": {"2024": [[0, 0, 1000], [1245000, 124500, 1200], [1770720, 187586, 1400], [3300720, 401786, 1850], [5340720, 779186, 2150], [7000000, 1135932, 2250], [9000000, 1585932, 2500], [17500000, 3710932, 2550]], "2025": [[0, 0, 900], [1245000, 112050, 1200], [1770720, 175136, 1400], [3300720, 389336, 1920], [5340720, 781016, 2150], [7000000, 1137762, 2250], [9000000, 1587762, 2500], [17500000, 3712762, 2600]]}, "baleares": {"2024": [[0, 0, 900], [1000000, 90000, 1125], [1800000, 180000, 1425], [3000000, 351000, 1750], [4800000, 666000, 1900], [7000000, 1084000, 2175], [9000000, 1519000, 2275], [12000000, 2201500, 2375], [17500000, 3507750, 2475]], "2025": [[0, 0, 900], [1000000, 90000, 1125], [1800000, 180000, 1425], [3000000, 351000, 1750], [4800000, 666000, 1900], [7000000, 1084000, 2175], [9000000, 1519000, 2275], [12000000, 2201500, 2375], [17500000, 3507750, 2475]]}, "cantabria": {"2024": [[0, 0, 850], [1300000, 110500, 1100], [2100000, 198500, 1450], [3520000, 404400, 1800], [6000000, 850800, 2250], [9000000, 1525800, 2450]], "2025": [[0, 0, 850], [1300000, 110500, 1100], [2100000, 198500, 1450], [3520000, 404400, 1800], [6000000, 850800, 2250], [9000000, 1525800, 2450]]}, "castilla-la-mancha": {"2024": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250]], "2025": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250]]}, "castilla-y-leon": {"2024": [[0, 0, 900], [1245000, 112050, 1200], [2020000, 205050, 1400], [3520000, 415050, 1850], [5340720, 751883, 2150]], "2025": [[0, 0, 900], [1245000, 112050, 1200], [2020000, 205050, 1400], [3520000, 415050, 1850], [5340720, 751883, 2150]]}, "catalunya": {"2024": [[0, 0, 1050], [1245000, 130725, 1200], [1770720, 193811, 1400], [2100000, 239910, 1500], [3300720, 420018, 1880], [5340720, 803538, 2150], [9000000, 1590283, 2350], [12000000, 2295283, 2450], [17500000, 3642783, 2550]], "2025": [[0, 0, 950], [1250000, 118750, 1250], [2200000, 237500, 1600], [3300000, 413500, 1900], [5300000, 793500, 2150], [9000000, 1589000, 2350], [12000000, 2294000, 2450], [17500000, 3641500, 2550]]}, "extremadura": {"2024": [[0, 0, 800], [1245000, 99600, 1000], [2020000, 177100, 1600], [2420000, 241100, 1750], [3520000, 433600, 2100], [6000000, 954400, 2350], [8020000, 1429100, 2400], [9920000, 1885100, 2450], [12020000, 2399600, 2500]], "2025": [[0, 0, 800], [1245000, 99600, 1000], [2020000, 177100, 1600], [2420000, 241100, 1750], [3520000, 433600, 2100], [6000000, 954400, 2350], [8020000, 1429100, 2400], [9920000, 1885100, 2450], [12020000, 2399600, 2500]]}, "galicia": {"2024": [[0, 0, 900], [1298535, 116868, 1165], [2106860, 211038, 1490], [3520000, 421596, 1840], [6000000, 877916, 2250]], "2025": [[0, 0, 900], [1298535, 116868, 1165], [2106860, 211038, 1490], [3520000, 421596, 1840], [6000000, 877916, 2250]]}, "madrid": {"2024": [[0, 0, 850], [1336222, 113579, 1070], [1900463, 173953, 1280], [3542568, 384142, 1740], [5732040, 765110, 2050]], "2025": [[0, 0, 850], [1336222, 113579, 1070], [1900463, 173953, 1280], [3542568, 384142, 1740], [5732040, 765110, 2050]]}, "murcia": {"2024": [[0, 0, 950], [1245000, 118275, 1120], [2020000, 205075, 1330], [3400000, 388615, 1790], [6000000, 854015, 2250]], "2025": [[0, 0, 950], [1245000, 118275, 1120], [2020000, 205075, 1330], [3400000, 388615, 1790], [6000000, 854015, 2250]]}, "la-rioja": {"2024": [[0, 0, 800], [1245000, 99600, 1060], [2020000, 181750, 1360], [3520000, 385750, 1780], [4000000, 471190, 1830], [5000000, 654190, 1900], [6000000, 844190, 2450], [12000000, 2314190, 2700]], "2025": [[0, 0, 800], [1245000, 99600, 1060], [2020000, 181750, 1360], [3520000, 385750, 1780], [4000000, 471190, 1830], [5000000, 654190, 1900], [6000000, 844190, 2450], [12000000, 2314190, 2700]]}, "valencia": {"2024": [[0, 0, 900], [1200000, 108000, 1200], [2200000, 228000, 1500], [3200000, 378000, 1750], [4200000, 553000, 2000], [5200000, 753000, 2250], [6200000, 978000, 2500], [7200000, 1228000, 2650], [10000000, 1970000, 2750], [15000000, 3345000, 2850], [20000000, 4770000, 2950]], "2025": [[0, 0, 900], [1200000, 108000, 1200], [2200000, 228000, 1500], [3200000, 378000, 1750], [4200000, 553000, 2000], [5200000, 753000, 2250], [6200000, 978000, 2500], [7200000, 1228000, 2650], [10000000, 1970000, 2750], [15000000, 3345000, 2850], [20000000, 4770000, 2950]]}}, "minimo_contribuyente": {"estatal": [555000, 115000, 140000], "andalucia": {"2024": [579000, 120000, 146000], "2025": [579000, 120000, 146000]}, "asturias": {"2025": [610500, 126500, 154000]}, "baleares": {"2024": [555000, 182000, 154000], "2025": [555000, 182000, 154000]}, "canarias": {"2024": [560600, 116200, 141400], "2025": [560600, 116200, 141400]}, "galicia": {"2024": [578900, 119900, 146000], "2025": [578900, 119900, 146000]}, "madrid": {"2024": [595665, 123426, 150258], "2025": [595665, 123426, 150258]}, "valencia": {"2024": [610500, 126500, 154000], "2025": [610500, 126500, 154000]}}}</script>
-<script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid", "andalucia": "Andalucía", "aragon": "Aragón", "asturias": "Principado de Asturias", "baleares": "Illes Balears", "cantabria": "Cantabria", "catalunya": "Cataluña", "valencia": "Comunitat Valenciana", "extremadura": "Extremadura", "galicia": "Galicia", "castilla-la-mancha": "Castilla-La Mancha", "castilla-y-leon": "Castilla y León", "la-rioja": "La Rioja", "murcia": "Región de Murcia"}, "otras_operaciones": {"prestamo": {"label": "Préstamo simple entre particulares", "connection": "Comunidad de residencia habitual del prestatario", "note": "Se simula la constitución de un préstamo simple entre particulares sujeto y exento.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 7.1.B, 8.d y 45.I.B.15", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a45"}, {"nombre": "Punto de conexión. Art. 33.2.C.5.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "exento": true}]}, "alquiler-vivienda": {"label": "Arrendamiento estable de vivienda", "connection": "Comunidad donde está la vivienda", "note": "Se aplica la exención si el alquiler satisface la necesidad permanente de vivienda del arrendatario. Los alquileres de temporada y turísticos quedan fuera de este supuesto.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 7.1.B, 8.f y 45.I.B.26", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a45"}, {"nombre": "Ley de Arrendamientos Urbanos, art. 2", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003#a2"}, {"nombre": "Punto de conexión. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "exento": true}]}, "fianza": {"label": "Fianza personal independiente", "connection": "Comunidad de residencia habitual o domicilio fiscal del acreedor", "note": "Introduce la base liquidable de la fianza sujeta a TPO. Supuesto de constitución independiente, fuera de la actividad empresarial o profesional del fiador y sin el tratamiento unitario de las garantías del préstamo.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 100, "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 7, 8.e, 11.1.b y 15.1", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"}]}]}, "pension": {"label": "Constitución onerosa de una pensión", "connection": "Comunidad de residencia habitual o domicilio fiscal del pensionista", "note": "Introduce la base liquidable ya calculada según el artículo 10.2.f. Si se ceden bienes a cambio de la pensión, comprueba también la tributación de esa cesión y la regla del artículo 14.6.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 100, "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 8.g, 10.2.f, 11.1.b y 14.6", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"}]}]}, "concesion-inmueble": {"label": "Concesión administrativa sobre un inmueble", "connection": "Comunidad donde radica el inmueble", "note": "Supuesto canario de otorgamiento sobre un inmueble. Introduce la base liquidable de una concesión sujeta a TPO.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 700, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.b", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Texto refundido del ITPAJD, art. 13", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a13"}], "territorio": "canarias"}]}, "concesion-mueble": {"label": "Concesión administrativa sobre un bien mueble", "connection": "Comunidad donde radican los bienes de la concesión", "note": "Supuesto canario de otorgamiento sobre un bien mueble. Introduce la base liquidable de una concesión sujeta a TPO.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 550, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.b", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Texto refundido del ITPAJD, art. 13", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a13"}], "territorio": "canarias"}]}, "opcion-inmueble": {"label": "Opción de compra sobre un inmueble · Tipo general", "connection": "Comunidad donde radica el inmueble", "note": "Supuesto canario al tipo general. La base de la opción es el mayor importe entre su precio pactado y el 5 % de la base de la compraventa. Consulta si procede el tipo del 0 % para vivienda habitual.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 100, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.c", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Texto refundido del ITPAJD, art. 14.2", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a14"}], "territorio": "canarias"}]}}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "aragon", "desde": "2025-01-01", "hasta": "2026-11-29", "tramos": [[0, 0, 800], [40000000, 3200000, 850], [45000000, 3625000, 900], [50000000, 4075000, 950], [75000000, 6450000, 1000]], "fuentes": [{"nombre": "Aragón · Decreto Legislativo 1/2005, art. 121-1", "url": "https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006"}]}, {"territorio": "asturias", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo_segun_valor": [[30000000, 800], [50000000, 900], [null, 1000]], "fuentes": [{"nombre": "Asturias · Decreto Legislativo 2/2014, art. 26", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-945"}]}, {"territorio": "baleares", "desde": "2025-01-01", "hasta": "2026-11-29", "tramos": [[0, 0, 800], [40000000, 3200000, 900], [60000000, 5000000, 1000], [100000000, 9000000, 1200], [200000000, 21000000, 1300]], "fuentes": [{"nombre": "Illes Balears · Decreto Legislativo 1/2014, art. 10.a", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925"}]}, {"territorio": "cantabria", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 900, "fuentes": [{"nombre": "Cantabria · Decreto Legislativo 62/2008, art. 9", "url": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028"}]}, {"territorio": "castilla-y-leon", "desde": "2025-01-01", "hasta": "2026-11-29", "tramos": [[0, 0, 800], [25000000, 2000000, 1000]], "fuentes": [{"nombre": "Castilla y León · Decreto Legislativo 1/2013, arts. 24 y 25", "url": "https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"}]}, {"territorio": "extremadura", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo_segun_valor": [[36000000, 800], [60000000, 1000], [null, 1100]], "fuentes": [{"nombre": "Extremadura · Decreto Legislativo 1/2018, art. 36", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159"}]}, {"territorio": "la-rioja", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "La Rioja · Ley 10/2017, art. 44.1", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750"}]}, {"territorio": "canarias", "operacion": "turismos", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 550, "cuotas_por_cilindrada": [[1000, 4000], [1500, 7000], [2000, 11500]], "fuentes": [{"nombre": "Decreto Legislativo canario 1/2009, artículo 38 ter, cuotas de turismos", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a38ter"}, {"nombre": "Decreto Legislativo canario 1/2009, artículo 31.1.d), tipo general de bienes muebles", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Agencia Tributaria Canaria, modelo 620", "url": "https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-620"}]}, {"territorio": "canarias", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 550, "fuentes": [{"nombre": "Decreto Legislativo canario 1/2009, artículo 31.1.d), tipo general de bienes muebles", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}]}, {"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}, {"nombre": "Bonificación por adquisición de vivienda habitual. Art. 30 bis del Decreto Legislativo 1/2010", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30bis"}], "habitual": {"bonificacion": 1000, "limite_euros": 250000}}, {"territorio": "andalucia", "desde": "2022-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "Art. 41 de la Ley andaluza 5/2021 y guía de la Agencia Tributaria de Andalucía", "url": "https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-transmisiones-actos/autoliquidar.html"}, {"nombre": "Ley andaluza 5/2021, artículo 41", "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"}, {"nombre": "Tipo reducido para vivienda habitual. Art. 43.1.a) de la Ley andaluza 5/2021", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-5"}], "habitual": {"tipo": 600, "limite_euros": 150000}, "joven": {"tipo": 350, "limite_euros": 150000}}, {"territorio": "catalunya", "desde": "2025-01-01", "hasta": "2025-06-26", "tramos": [[0, 0, 1000], [100000000, 10000000, 1100]], "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.a), redacción anterior al 27/06/2025", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}, {"nombre": "Agencia Tributaria de Cataluña, tarifa general TUB anterior", "url": "https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/"}]}, {"territorio": "catalunya", "desde": "2025-06-27", "hasta": "2026-11-29", "tramos": [[0, 0, 1000], [60000000, 6000000, 1100], [90000000, 9300000, 1200], [150000000, 16500000, 1300]], "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.1, modificado por el Decreto-ley 5/2025", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña, tarifa general TUB", "url": "https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2025-06-26", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.c), redacción original", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-06-27", "hasta": "2026-11-29", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.3", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)", "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"}]}, {"territorio": "valencia", "desde": "2025-01-01", "hasta": "2026-05-31", "tipo_segun_valor": [[100000000, 1000], [null, 1100]], "fuentes": [{"nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202&p=20231230&tn=1#a13"}]}, {"territorio": "valencia", "desde": "2026-06-01", "hasta": "2026-11-29", "tipo_segun_valor": [[100000000, 900], [null, 1100]], "fuentes": [{"nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"}]}, {"territorio": "galicia", "operacion": "inmuebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.1", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "galicia", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.2", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "castilla-la-mancha", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 900, "fuentes": [{"nombre": "Ley 8/2013 de Castilla-La Mancha, artículo 19.1, tipo general", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=1#a19"}]}, {"territorio": "madrid", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 400, "bonificacion_valor_mercado_inferior_centimos": 50000, "fuentes": [{"nombre": "Real Decreto Legislativo 1/1993, artículo 11.1.a), tipo general supletorio para bienes muebles", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"}, {"nombre": "Decreto Legislativo 1/2010 de la Comunidad de Madrid, artículo 30 ter", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30ter"}]}, {"territorio": "murcia", "desde": "2025-01-01", "hasta": "2025-07-24", "general": 800, "fuentes": [{"nombre": "Agencia Tributaria de la Región de Murcia, tipo anterior y fecha del cambio", "url": "https://agenciatributaria.carm.es/web/guest/-/novedades-en-materia-de-tributos-aprobadas-en-la-ley-de-presupuestos-generales-de-la-comunidad-autonoma-de-la-region-de-murcia-para-el-ano-2025"}]}, {"territorio": "murcia", "desde": "2025-07-25", "hasta": "2026-11-29", "general": 775, "fuentes": [{"nombre": "Decreto Legislativo 1/2010 de la Región de Murcia, artículo 6.1", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542#a6"}, {"nombre": "Agencia Tributaria de la Región de Murcia, fecha de efectos", "url": "https://agenciatributaria.carm.es/web/guest/-/novedades-en-materia-de-tributos-aprobadas-en-la-ley-de-presupuestos-generales-de-la-comunidad-autonoma-de-la-region-de-murcia-para-el-ano-2025"}]}], "fuentes_muebles": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión para bienes muebles. Art. 33.2.C.3.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}]}</script>
+<script type="application/json" id="isd-data">{"canarias": {"tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10500, 16676, 21000], [402077098, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}, "madrid": {"tarifa": [[0, 0, 765], [831320, 63596, 850], [1600135, 128945, 935], [2400201, 203751, 1020], [3200270, 285358, 1105], [4000336, 373766, 1190], [4800404, 468974, 1275], [5600471, 570982, 1360], [6400539, 679792, 1445], [7200605, 795401, 1530], [8000673, 917812, 1615], [11994758, 1562856, 1870], [15988845, 2309751, 2125], [23977016, 4007237, 2550], [39940859, 8078017, 2975], [79881720, 19960423, 3400]], "coeficientes": [[40300000, 10000, 15882, 20000], [200800000, 10500, 16676, 21000], [402100000, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}, "andalucia": {"tarifa": [[0, 0, 700], [800000, 56000, 800], [1500000, 112000, 1000], [3000000, 262000, 1200], [5000000, 502000, 1400], [7000000, 782000, 1600], [10000000, 1262000, 1800], [15000000, 2162000, 2000], [20000000, 3162000, 2200], [40000000, 7562000, 2400], [80000000, 17162000, 2600]], "coeficientes": [[null, 10000, 15000, 19000]]}, "castilla-y-leon": {"tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10500, 16676, 21000], [402077098, 11000, 17471, 22000], [null, 12000, 19059, 24000]]}, "galicia": {"tarifa_grupos_i_ii": [[0, 0, 500], [5000000, 250000, 700], [12500000, 775000, 900], [30000000, 2350000, 1100], [80000000, 7850000, 1500], [160000000, 19850000, 1800]], "tarifa_donacion_escritura": [[0, 0, 500], [20000000, 1000000, 700], [60000000, 3800000, 900]], "coeficientes": [[40267811, 10000, 15882, 20000], [200738043, 10000, 16676, 21000], [402077098, 10000, 17471, 22000], [null, 10000, 19059, 24000]], "tarifa": [[0, 0, 765], [799346, 61150, 850], [1598091, 129043, 935], [2396836, 203726, 1020], [3195581, 285198, 1105], [3994326, 373459, 1190], [4793072, 468510, 1275], [5591817, 570350, 1360], [6390562, 678979, 1445], [7189307, 794398, 1530], [7988052, 916606, 1615], [11975767, 1560622, 1870], [15963483, 2306325, 2125], [23938913, 4001104, 2550], [39877754, 8065508, 2975], [79755508, 19929140, 3400]]}}</script>
+<script type="application/json" id="irpf-data">{"estatal": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250], [30000000, 6295075, 2450]], "ahorro": {"tramos": [[0, 0, 950], [600000, 57000, 1050], [5000000, 519000, 1150], [20000000, 2244000, 1350]], "ultimo": {"2024": [30000000, 3594000, 1400], "2025": [30000000, 3594000, 1500], "2026": [30000000, 3594000, 1500]}}, "autonomicas": {"canarias": {"2024": [[0, 0, 900], [1346500, 121185, 1150], [1902200, 185091, 1400], [3518500, 411373, 1850], [5638200, 803517, 2350], [9135000, 1625265, 2500], [12120000, 2371515, 2600]], "2025": [[0, 0, 900], [1374800, 123732, 1150], [1942200, 188983, 1400], [3592400, 420011, 1850], [5756600, 820388, 2350], [9326800, 1659385, 2500], [12374500, 2421310, 2600]], "2026": [[0, 0, 900], [1374800, 123732, 1150], [1942200, 188983, 1400], [3592400, 420011, 1850], [5756600, 820388, 2350], [9326800, 1659385, 2500], [12374500, 2421310, 2600]]}, "andalucia": {"2024": [[0, 0, 950], [1300000, 123500, 1200], [2110000, 220700, 1500], [3520000, 432200, 1850], [6000000, 891000, 2250]], "2025": [[0, 0, 950], [1300000, 123500, 1200], [2110000, 220700, 1500], [3520000, 432200, 1850], [6000000, 891000, 2250]]}, "aragon": {"2024": [[0, 0, 950], [1307250, 124189, 1200], [2121000, 221839, 1500], [3696000, 458089, 1850], [5250000, 745579, 2050], [6000000, 899329, 2300], [8000000, 1359329, 2400], [9000000, 1599329, 2500], [13000000, 2599329, 2550]], "2025": [[0, 0, 950], [1307250, 124189, 1200], [2121000, 221839, 1500], [3696000, 458089, 1850], [5250000, 745579, 2050], [6000000, 899329, 2300], [8000000, 1359329, 2400], [9000000, 1599329, 2500], [13000000, 2599329, 2550]]}, "asturias": {"2024": [[0, 0, 1000], [1245000, 124500, 1200], [1770720, 187586, 1400], [3300720, 401786, 1850], [5340720, 779186, 2150], [7000000, 1135932, 2250], [9000000, 1585932, 2500], [17500000, 3710932, 2550]], "2025": [[0, 0, 900], [1245000, 112050, 1200], [1770720, 175136, 1400], [3300720, 389336, 1920], [5340720, 781016, 2150], [7000000, 1137762, 2250], [9000000, 1587762, 2500], [17500000, 3712762, 2600]]}, "baleares": {"2024": [[0, 0, 900], [1000000, 90000, 1125], [1800000, 180000, 1425], [3000000, 351000, 1750], [4800000, 666000, 1900], [7000000, 1084000, 2175], [9000000, 1519000, 2275], [12000000, 2201500, 2375], [17500000, 3507750, 2475]], "2025": [[0, 0, 900], [1000000, 90000, 1125], [1800000, 180000, 1425], [3000000, 351000, 1750], [4800000, 666000, 1900], [7000000, 1084000, 2175], [9000000, 1519000, 2275], [12000000, 2201500, 2375], [17500000, 3507750, 2475]]}, "cantabria": {"2024": [[0, 0, 850], [1300000, 110500, 1100], [2100000, 198500, 1450], [3520000, 404400, 1800], [6000000, 850800, 2250], [9000000, 1525800, 2450]], "2025": [[0, 0, 850], [1300000, 110500, 1100], [2100000, 198500, 1450], [3520000, 404400, 1800], [6000000, 850800, 2250], [9000000, 1525800, 2450]]}, "castilla-la-mancha": {"2024": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250]], "2025": [[0, 0, 950], [1245000, 118275, 1200], [2020000, 211275, 1500], [3520000, 436275, 1850], [6000000, 895075, 2250]]}, "castilla-y-leon": {"2024": [[0, 0, 900], [1245000, 112050, 1200], [2020000, 205050, 1400], [3520000, 415050, 1850], [5340720, 751883, 2150]], "2025": [[0, 0, 900], [1245000, 112050, 1200], [2020000, 205050, 1400], [3520000, 415050, 1850], [5340720, 751883, 2150]]}, "catalunya": {"2024": [[0, 0, 1050], [1245000, 130725, 1200], [1770720, 193811, 1400], [2100000, 239910, 1500], [3300720, 420018, 1880], [5340720, 803538, 2150], [9000000, 1590283, 2350], [12000000, 2295283, 2450], [17500000, 3642783, 2550]], "2025": [[0, 0, 950], [1250000, 118750, 1250], [2200000, 237500, 1600], [3300000, 413500, 1900], [5300000, 793500, 2150], [9000000, 1589000, 2350], [12000000, 2294000, 2450], [17500000, 3641500, 2550]]}, "extremadura": {"2024": [[0, 0, 800], [1245000, 99600, 1000], [2020000, 177100, 1600], [2420000, 241100, 1750], [3520000, 433600, 2100], [6000000, 954400, 2350], [8020000, 1429100, 2400], [9920000, 1885100, 2450], [12020000, 2399600, 2500]], "2025": [[0, 0, 800], [1245000, 99600, 1000], [2020000, 177100, 1600], [2420000, 241100, 1750], [3520000, 433600, 2100], [6000000, 954400, 2350], [8020000, 1429100, 2400], [9920000, 1885100, 2450], [12020000, 2399600, 2500]]}, "galicia": {"2024": [[0, 0, 900], [1298535, 116868, 1165], [2106860, 211038, 1490], [3520000, 421596, 1840], [6000000, 877916, 2250]], "2025": [[0, 0, 900], [1298535, 116868, 1165], [2106860, 211038, 1490], [3520000, 421596, 1840], [6000000, 877916, 2250]]}, "madrid": {"2024": [[0, 0, 850], [1336222, 113579, 1070], [1900463, 173953, 1280], [3542568, 384142, 1740], [5732040, 765110, 2050]], "2025": [[0, 0, 850], [1336222, 113579, 1070], [1900463, 173953, 1280], [3542568, 384142, 1740], [5732040, 765110, 2050]]}, "murcia": {"2024": [[0, 0, 950], [1245000, 118275, 1120], [2020000, 205075, 1330], [3400000, 388615, 1790], [6000000, 854015, 2250]], "2025": [[0, 0, 950], [1245000, 118275, 1120], [2020000, 205075, 1330], [3400000, 388615, 1790], [6000000, 854015, 2250]]}, "la-rioja": {"2024": [[0, 0, 800], [1245000, 99600, 1060], [2020000, 181750, 1360], [3520000, 385750, 1780], [4000000, 471190, 1830], [5000000, 654190, 1900], [6000000, 844190, 2450], [12000000, 2314190, 2700]], "2025": [[0, 0, 800], [1245000, 99600, 1060], [2020000, 181750, 1360], [3520000, 385750, 1780], [4000000, 471190, 1830], [5000000, 654190, 1900], [6000000, 844190, 2450], [12000000, 2314190, 2700]]}, "valencia": {"2024": [[0, 0, 900], [1200000, 108000, 1200], [2200000, 228000, 1500], [3200000, 378000, 1750], [4200000, 553000, 2000], [5200000, 753000, 2250], [6200000, 978000, 2500], [7200000, 1228000, 2650], [10000000, 1970000, 2750], [15000000, 3345000, 2850], [20000000, 4770000, 2950]], "2025": [[0, 0, 900], [1200000, 108000, 1200], [2200000, 228000, 1500], [3200000, 378000, 1750], [4200000, 553000, 2000], [5200000, 753000, 2250], [6200000, 978000, 2500], [7200000, 1228000, 2650], [10000000, 1970000, 2750], [15000000, 3345000, 2850], [20000000, 4770000, 2950]]}}, "minimo_contribuyente": {"estatal": [555000, 115000, 140000], "andalucia": {"2024": [579000, 120000, 146000], "2025": [579000, 120000, 146000]}, "asturias": {"2025": [610500, 126500, 154000]}, "baleares": {"2024": [555000, 182000, 154000], "2025": [555000, 182000, 154000]}, "canarias": {"2024": [560600, 116200, 141400], "2025": [560600, 116200, 141400], "2026": [560600, 116200, 141400]}, "galicia": {"2024": [578900, 119900, 146000], "2025": [578900, 119900, 146000]}, "madrid": {"2024": [595665, 123426, 150258], "2025": [595665, 123426, 150258]}, "valencia": {"2024": [610500, 126500, 154000], "2025": [610500, 126500, 154000]}}}</script>
+<script type="application/json" id="tpo-data">{"verificado": "2026-11-29", "territorios": {"canarias": "Canarias", "madrid": "Comunidad de Madrid", "andalucia": "Andalucía", "aragon": "Aragón", "asturias": "Principado de Asturias", "baleares": "Illes Balears", "cantabria": "Cantabria", "catalunya": "Cataluña", "valencia": "Comunitat Valenciana", "extremadura": "Extremadura", "galicia": "Galicia", "castilla-la-mancha": "Castilla-La Mancha", "castilla-y-leon": "Castilla y León", "la-rioja": "La Rioja", "murcia": "Región de Murcia"}, "otras_operaciones": {"arrendamiento-no-exento": {"label": "Arrendamiento de inmueble sujeto y no exento", "connection": "Comunidad donde radica el inmueble", "note": "Introduce la base liquidable del arrendamiento sujeto a TPO. Si consta la duración, se toma la renta total de todo el período. Se calcula la cuota antes de bonificaciones territoriales. Para vivienda estable, usa el supuesto exento.", "rules": [{"territorio": "andalucia", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 30, "fuentes": [{"nombre": "Andalucía · Ley 5/2021, art. 42", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915"}]}, {"territorio": "catalunya", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 50, "fuentes": [{"nombre": "Cataluña · Decreto Legislativo 1/2024, art. 641-6", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951"}]}, {"desde": "2025-01-01", "hasta": "2026-11-29", "cuotas_por_base": [[3005, 9], [6010, 18], [12020, 39], [24040, 78], [48081, 168], [96162, 337], [192324, 721], [384648, 1442], [769295, 3077]], "fraccion_base_centimos": 601, "cuota_fraccion_milesimas_centimo": 2404, "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 10.2.e y 12.1, escala supletoria", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a12"}]}]}, "subasta-inmueble": {"label": "Adjudicación de inmueble en subasta · Tipo general", "connection": "Comunidad donde radica el inmueble", "note": "Subasta judicial, administrativa o notarial sujeta a TPO en Canarias. Introduce la base liquidable ya determinada. Consulta si procede el tipo reducido para vivienda habitual.", "rules": [{"territorio": "canarias", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 700, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.f", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}]}]}, "prestamo": {"label": "Préstamo simple entre particulares", "connection": "Comunidad de residencia habitual del prestatario", "note": "Se simula la constitución de un préstamo simple entre particulares sujeto y exento.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 7.1.B, 8.d y 45.I.B.15", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a45"}, {"nombre": "Punto de conexión. Art. 33.2.C.5.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "exento": true}]}, "alquiler-vivienda": {"label": "Arrendamiento estable de vivienda", "connection": "Comunidad donde está la vivienda", "note": "Se aplica la exención si el alquiler satisface la necesidad permanente de vivienda del arrendatario. Los alquileres de temporada y turísticos quedan fuera de este supuesto.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 7.1.B, 8.f y 45.I.B.26", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a45"}, {"nombre": "Ley de Arrendamientos Urbanos, art. 2", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003#a2"}, {"nombre": "Punto de conexión. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "exento": true}]}, "fianza": {"label": "Fianza personal independiente", "connection": "Comunidad de residencia habitual o domicilio fiscal del acreedor", "note": "Introduce la base liquidable de la fianza sujeta a TPO. Supuesto de constitución independiente, fuera de la actividad empresarial o profesional del fiador y sin el tratamiento unitario de las garantías del préstamo.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 100, "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 7, 8.e, 11.1.b y 15.1", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"}]}]}, "pension": {"label": "Constitución onerosa de una pensión", "connection": "Comunidad de residencia habitual o domicilio fiscal del pensionista", "note": "Introduce la base liquidable ya calculada según el artículo 10.2.f. Si se ceden bienes a cambio de la pensión, comprueba también la tributación de esa cesión y la regla del artículo 14.6.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 100, "fuentes": [{"nombre": "Texto refundido del ITPAJD, arts. 8.g, 10.2.f, 11.1.b y 14.6", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"}]}]}, "concesion-inmueble": {"label": "Concesión administrativa sobre un inmueble", "connection": "Comunidad donde radica el inmueble", "note": "Supuesto canario de otorgamiento sobre un inmueble. Introduce la base liquidable de una concesión sujeta a TPO.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 700, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.b", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Texto refundido del ITPAJD, art. 13", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a13"}], "territorio": "canarias"}]}, "concesion-mueble": {"label": "Concesión administrativa sobre un bien mueble", "connection": "Comunidad donde radican los bienes de la concesión", "note": "Supuesto canario de otorgamiento sobre un bien mueble. Introduce la base liquidable de una concesión sujeta a TPO.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 550, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.b", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Texto refundido del ITPAJD, art. 13", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a13"}], "territorio": "canarias"}]}, "opcion-inmueble": {"label": "Opción de compra sobre un inmueble · Tipo general", "connection": "Comunidad donde radica el inmueble", "note": "Supuesto canario al tipo general. La base de la opción es el mayor importe entre su precio pactado y el 5 % de la base de la compraventa. Consulta si procede el tipo del 0 % para vivienda habitual.", "rules": [{"desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 100, "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.c", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Texto refundido del ITPAJD, art. 14.2", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a14"}], "territorio": "canarias"}]}}, "fuentes_comunes": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión del inmueble. Art. 33.2.C.1.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}], "reglas": [{"territorio": "aragon", "desde": "2025-01-01", "hasta": "2026-11-29", "tramos": [[0, 0, 800], [40000000, 3200000, 850], [45000000, 3625000, 900], [50000000, 4075000, 950], [75000000, 6450000, 1000]], "fuentes": [{"nombre": "Aragón · Decreto Legislativo 1/2005, art. 121-1", "url": "https://www.boe.es/buscar/act.php?id=BOA-d-2005-90006"}]}, {"territorio": "asturias", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo_segun_valor": [[30000000, 800], [50000000, 900], [null, 1000]], "fuentes": [{"nombre": "Asturias · Decreto Legislativo 2/2014, art. 26", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-945"}]}, {"territorio": "baleares", "desde": "2025-01-01", "hasta": "2026-11-29", "tramos": [[0, 0, 800], [40000000, 3200000, 900], [60000000, 5000000, 1000], [100000000, 9000000, 1200], [200000000, 21000000, 1300]], "fuentes": [{"nombre": "Illes Balears · Decreto Legislativo 1/2014, art. 10.a", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-6925"}]}, {"territorio": "cantabria", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 900, "fuentes": [{"nombre": "Cantabria · Decreto Legislativo 62/2008, art. 9", "url": "https://www.boe.es/buscar/act.php?id=BOCT-c-2008-90028"}]}, {"territorio": "castilla-y-leon", "desde": "2025-01-01", "hasta": "2026-11-29", "tramos": [[0, 0, 800], [25000000, 2000000, 1000]], "fuentes": [{"nombre": "Castilla y León · Decreto Legislativo 1/2013, arts. 24 y 25", "url": "https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254"}]}, {"territorio": "extremadura", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo_segun_valor": [[36000000, 800], [60000000, 1000], [null, 1100]], "fuentes": [{"nombre": "Extremadura · Decreto Legislativo 1/2018, art. 36", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-8159"}]}, {"territorio": "la-rioja", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "La Rioja · Ley 10/2017, art. 44.1", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2017-13750"}]}, {"territorio": "canarias", "operacion": "turismos", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 550, "cuotas_por_cilindrada": [[1000, 4000], [1500, 7000], [2000, 11500]], "fuentes": [{"nombre": "Decreto Legislativo canario 1/2009, artículo 38 ter, cuotas de turismos", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a38ter"}, {"nombre": "Decreto Legislativo canario 1/2009, artículo 31.1.d), tipo general de bienes muebles", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}, {"nombre": "Agencia Tributaria Canaria, modelo 620", "url": "https://www3.gobiernodecanarias.org/tributos/atc/w/modelo-620"}]}, {"territorio": "canarias", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 550, "fuentes": [{"nombre": "Decreto Legislativo canario 1/2009, artículo 31.1.d), tipo general de bienes muebles", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}]}, {"territorio": "canarias", "desde": "2025-01-01", "hasta": "2025-12-31", "general": 650, "habitual": {"tipo": 500, "limite_euros": 150000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"}]}, {"territorio": "canarias", "desde": "2026-01-01", "hasta": "2026-11-29", "general": 650, "habitual": {"tipo": 500, "limite_euros": 200000}, "fuentes": [{"nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"}, {"nombre": "Modificación publicada en el BOC núm. 256 de 2025", "url": "https://sede.gobiernodecanarias.org/boc/boc-a-2025-256-4414.pdf"}]}, {"territorio": "madrid", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 600, "fuentes": [{"nombre": "Art. 28 del Decreto Legislativo 1/2010 de la Comunidad de Madrid", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a28"}, {"nombre": "Publicación del tipo general del 6 % en el BOCM", "url": "https://www.bocm.es/boletin/CM_Orden_BOCM/2013/12/30/BOCM-20131230-2.PDF"}, {"nombre": "Bonificación por adquisición de vivienda habitual. Art. 30 bis del Decreto Legislativo 1/2010", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30bis"}], "habitual": {"bonificacion": 1000, "limite_euros": 250000}}, {"territorio": "andalucia", "desde": "2022-01-01", "hasta": "2026-11-29", "general": 700, "fuentes": [{"nombre": "Art. 41 de la Ley andaluza 5/2021 y guía de la Agencia Tributaria de Andalucía", "url": "https://www.juntadeandalucia.es/organismos/atrian/areas/informacion-tributaria/impuestos/preguntas-frecuentes/impuestos-transmisiones-actos/autoliquidar.html"}, {"nombre": "Ley andaluza 5/2021, artículo 41", "url": "https://www.boe.es/eli/es-an/l/2021/10/20/5/con/20231229"}, {"nombre": "Tipo reducido para vivienda habitual. Art. 43.1.a) de la Ley andaluza 5/2021", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a4-5"}], "habitual": {"tipo": 600, "limite_euros": 150000}, "joven": {"tipo": 350, "limite_euros": 150000}}, {"territorio": "catalunya", "desde": "2025-01-01", "hasta": "2025-06-26", "tramos": [[0, 0, 1000], [100000000, 10000000, 1100]], "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.a), redacción anterior al 27/06/2025", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}, {"nombre": "Agencia Tributaria de Cataluña, tarifa general TUB anterior", "url": "https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/"}]}, {"territorio": "catalunya", "desde": "2025-06-27", "hasta": "2026-11-29", "tramos": [[0, 0, 1000], [60000000, 6000000, 1100], [90000000, 9300000, 1200], [150000000, 16500000, 1300]], "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.1, modificado por el Decreto-ley 5/2025", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña, tarifa general TUB", "url": "https://atc.gencat.cat/es/tributs/itpajd/tpo/tarifes-tipus/"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2025-06-26", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.c), redacción original", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951"}]}, {"territorio": "catalunya", "operacion": "muebles", "desde": "2025-06-27", "hasta": "2026-11-29", "general": 500, "fuentes": [{"nombre": "Código tributario de Cataluña, art. 641-1.3", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-6951#a6-85"}, {"nombre": "Agencia Tributaria de Cataluña · Compraventa de bienes muebles (TMV)", "url": "https://atc.gencat.cat/es/tributs/itpajd/operacions/bens-mobles/compravenda-bens-mobles/"}]}, {"territorio": "valencia", "desde": "2025-01-01", "hasta": "2026-05-31", "tipo_segun_valor": [[100000000, 1000], [null, 1100]], "fuentes": [{"nombre": "Ley valenciana 13/1997, art. 13.uno, redacción anterior al 01/06/2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1998-8202&p=20231230&tn=1#a13"}]}, {"territorio": "valencia", "desde": "2026-06-01", "hasta": "2026-11-29", "tipo_segun_valor": [[100000000, 900], [null, 1100]], "fuentes": [{"nombre": "Ley valenciana 5/2025, art. 33, efectos desde el 01/06/2026", "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2025-11959#a33"}]}, {"territorio": "galicia", "operacion": "inmuebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.1", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "galicia", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 800, "fuentes": [{"nombre": "Decreto Legislativo gallego 1/2011, artículo 14.Uno.2", "url": "https://www.boe.es/eli/es-ga/dlg/2011/07/28/1/con/20241231"}, {"nombre": "Decreto Legislativo gallego 1/2011, texto consolidado de 2026", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161&p=20260327&tn=1"}]}, {"territorio": "castilla-la-mancha", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 900, "fuentes": [{"nombre": "Ley 8/2013 de Castilla-La Mancha, artículo 19.1, tipo general", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2014-1368&p=20260330&tn=1#a19"}]}, {"territorio": "madrid", "operacion": "muebles", "desde": "2025-01-01", "hasta": "2026-11-29", "general": 400, "bonificacion_valor_mercado_inferior_centimos": 50000, "fuentes": [{"nombre": "Real Decreto Legislativo 1/1993, artículo 11.1.a), tipo general supletorio para bienes muebles", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a11"}, {"nombre": "Decreto Legislativo 1/2010 de la Comunidad de Madrid, artículo 30 ter", "url": "https://www.boe.es/buscar/act.php?id=BOCM-m-2010-90068#a30ter"}]}, {"territorio": "murcia", "desde": "2025-01-01", "hasta": "2025-07-24", "general": 800, "fuentes": [{"nombre": "Agencia Tributaria de la Región de Murcia, tipo anterior y fecha del cambio", "url": "https://agenciatributaria.carm.es/web/guest/-/novedades-en-materia-de-tributos-aprobadas-en-la-ley-de-presupuestos-generales-de-la-comunidad-autonoma-de-la-region-de-murcia-para-el-ano-2025"}]}, {"territorio": "murcia", "desde": "2025-07-25", "hasta": "2026-11-29", "general": 775, "fuentes": [{"nombre": "Decreto Legislativo 1/2010 de la Región de Murcia, artículo 6.1", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2011-10542#a6"}, {"nombre": "Agencia Tributaria de la Región de Murcia, fecha de efectos", "url": "https://agenciatributaria.carm.es/web/guest/-/novedades-en-materia-de-tributos-aprobadas-en-la-ley-de-presupuestos-generales-de-la-comunidad-autonoma-de-la-region-de-murcia-para-el-ano-2025"}]}], "fuentes_muebles": [{"nombre": "Reglas de base imponible y devengo. Arts. 10 y 49 del RDL 1/1993", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a10"}, {"nombre": "Punto de conexión para bienes muebles. Art. 33.2.C.3.ª de la Ley 22/2009", "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2009-20375#a33"}]}</script>
 <script>
 function toCents(value) {
   const amount = value.trim().replace(/\s*€$/, "");
@@ -534,6 +570,14 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
     if (rule.exento) return { rule, quota: 0n, exempt: true };
     const base = toCents(taxBase);
     if (base === 0n) throw new Error("Introduce una base liquidable superior a cero.");
+    if (rule.cuotas_por_base) {
+      const bracket = rule.cuotas_por_base.find(([ceiling]) => base <= BigInt(ceiling));
+      if (bracket) return { rule, base, quota: BigInt(bracket[1]) };
+      const step = BigInt(rule.fraccion_base_centimos);
+      const fractions = (base + step - 1n) / step;
+      const quota = (fractions * BigInt(rule.cuota_fraccion_milesimas_centimo) + 500n) / 1000n;
+      return { rule, base, quota };
+    }
     return { rule, base, rate: rule.tipo, quota: rateQuota(base, rule.tipo) };
   }
   const rule = data.reglas.find(item => item.territorio === territory
@@ -704,6 +748,8 @@ if (typeof document !== "undefined") {
       let ruleDetail = "Cuota fija según la antigüedad y cilindrada del turismo.";
       if (result.exempt) {
         ruleDetail = extraOperation.note;
+      } else if (result.rule.cuotas_por_base) {
+        ruleDetail = `Escala supletoria de arrendamientos aplicada a una base liquidable de ${money(result.base)}.`;
       } else if (extraOperation) {
         ruleDetail = `Base liquidable de ${money(result.base)} × ${percent.format(result.rate / 10000)}.`;
       } else if (result.rule.tramos) {
@@ -794,11 +840,43 @@ function calculateEmploymentIncome({ year, workGross, workContributions }) {
     reduction = (236434n * 10000n - (beforeExpenses - 1767352n) * 11400n + 5000n) / 10000n;
   }
   if (reduction > net) reduction = net;
+  const workAllowance = { "2025": [1657600n, 1827600n, 34000n], "2026": [1709400n, 2004845n, 59089n] }[year];
   let deduction = 0n;
-  if (year === "2025" && gross < 1827600n) {
-    deduction = gross <= 1657600n ? 34000n : 34000n - rateQuota(gross - 1657600n, 2000);
+  if (workAllowance) {
+    const [fullLimit, upperLimit, maximum] = workAllowance;
+    if (gross < upperLimit) deduction = gross <= fullLimit ? maximum : maximum - rateQuota(gross - fullLimit, 2000);
   }
   return { expense, reduction, taxable: net - reduction, deduction };
+}
+
+function calculateRentalIncome({ year, rentalContractDate, rentalGross, rentalLimitedCosts, rentalOtherCosts,
+  rentalQualifies, rentalScenario, rentalOldRent, rentalNewRent }) {
+  if (!rentalContractDate || rentalContractDate > `${year}-12-31`) {
+    throw new Error("Revisa la fecha del contrato. Debe ser anterior o igual al último día del ejercicio.");
+  }
+  const gross = toCents(rentalGross);
+  const limited = toCents(rentalLimitedCosts || "0");
+  const other = toCents(rentalOtherCosts || "0");
+  const deductible = limited < gross ? limited : gross;
+  const net = gross - deductible - other;
+  let rate = 0;
+  if (rentalQualifies && net > 0n) {
+    if (rentalContractDate < "2023-05-26") {
+      rate = 6000;
+    } else {
+      rate = { general: 5000, rehabilitacion: 6000, social: 7000, joven: 7000, rebaja: 9000 }[rentalScenario];
+      if (!rate) throw new Error("Selecciona el supuesto de reducción aplicable al alquiler.");
+      if (rentalScenario === "rebaja") {
+        const oldRent = toCents(rentalOldRent || "0");
+        const newRent = toCents(rentalNewRent || "0");
+        if (oldRent === 0n || newRent === 0n || newRent * 100n >= oldRent * 95n) {
+          throw new Error("La renta inicial debe ser más de un 5 % inferior a la renta anterior actualizada.");
+        }
+      }
+    }
+  }
+  const reduction = rateQuota(net > 0n ? net : 0n, rate);
+  return { net, deductible, carry: limited - deductible, reduction, rate, taxable: net > 0n ? net - reduction : 0n };
 }
 
 function calculateMaternity({ maternityMonths, maternityIncrease, maternityAdvance }) {
@@ -874,7 +952,34 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
 }
 
 const isdCoverageStart = { canarias: "2023-09-06", madrid: "2025-01-01", andalucia: "2025-01-01",
-  "castilla-y-leon": "2025-01-01" };
+  "castilla-y-leon": "2025-01-01", galicia: "2025-01-01" };
+
+function calculateGaliciaReductions({ group, age, disability, grossBase, assets, otherReductions }) {
+  const base = toCents(grossBase);
+  const other = toCents(otherReductions || "0");
+  const degree = Number(disability);
+  if (disability === "" || !Number.isInteger(degree) || degree < 0 || degree > 100) {
+    throw new Error("Revisa el grado de discapacidad.");
+  }
+  let kinship = { II: 100000000n, III: 2500000n, IV: 0n }[group];
+  if (group === "I") {
+    const years = Number(age);
+    if (!age || !Number.isInteger(years) || years < 0 || years >= 21) {
+      throw new Error("En el grupo I, indica la edad del descendiente o adoptado menor de 21 años.");
+    }
+    kinship = BigInt(1000000 + Math.min(5, 21 - years) * 100000) * 100n;
+  }
+  if (kinship === undefined) throw new Error("Selecciona un grupo de parentesco válido.");
+  let personal = 0n;
+  if (degree >= 65) {
+    personal = ["I", "II"].includes(group) && toCents(assets) <= 300000000n ? base : 30000000n;
+  } else if (degree >= 33) {
+    personal = 15000000n;
+  }
+  const deductions = kinship + personal + other;
+  return { kinship, personal, other, housing: 0n, homeInheritance: 0n, insurance: 0n,
+    liquid: deductions >= base ? 0n : base - deductions };
+}
 
 function calculateIsdFromBase(data, inputs) {
   const base = toCents(inputs.liquidBase);
@@ -882,9 +987,14 @@ function calculateIsdFromBase(data, inputs) {
     throw new Error("La base liquidable de la donación no puede superar su base imponible.");
   }
   const assets = data.coeficientes.length > 1 ? toCents(inputs.assets) : 0n;
-  const gross = applyScale(base, data.tarifa);
   const column = { I: 1, II: 1, III: 2, IV: 3 }[inputs.group];
   if (!column) throw new Error("Selecciona un grupo de parentesco válido.");
+  let scale = data.tarifa;
+  if (data.tarifa_grupos_i_ii && column === 1) {
+    scale = inputs.operation === "donacion" && inputs.publicDocument
+      ? data.tarifa_donacion_escritura : data.tarifa_grupos_i_ii;
+  }
+  const gross = applyScale(base, scale);
   const band = data.coeficientes.findIndex(([ceiling]) => ceiling === null || assets <= BigInt(ceiling));
   const coefficient = data.coeficientes[band][column];
   const multiplied = rateQuota(gross, coefficient);
@@ -899,7 +1009,7 @@ function calculateIsdFromBase(data, inputs) {
     ...calculateIsdBonus({ ...inputs, quota: formatCents(tax) }) };
 }
 
-function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regionalMinimum }) {
+function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regionalMinimum, annualities }) {
   const regional = data.autonomicas[territory]?.[year];
   if (!regional) throw new Error("Ejercicio y comunidad fuera de la cobertura verificada.");
   const taxable = toCents(base);
@@ -910,10 +1020,15 @@ function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regio
   }
 
 
-  return {
-    state: applyScale(taxable, data.estatal) - applyScale(stateMin, data.estatal),
-    regional: applyScale(taxable, regional) - applyScale(regionalMin, regional)
+  const paid = toCents(annualities || "0");
+  const annualityApplied = paid > 0n && paid < taxable;
+  const calculate = (scale, minimum) => {
+    if (!annualityApplied) return applyScale(taxable, scale) - applyScale(minimum, scale);
+    const split = applyScale(paid, scale) + applyScale(taxable - paid, scale);
+    const result = split - applyScale(minimum + 198000n, scale);
+    return result > 0n ? result : 0n;
   };
+  return { state: calculate(data.estatal, stateMin), regional: calculate(regional, regionalMin), annualityApplied };
 }
 
 function calculateIndividualMinimum(data, { territory, year, base, savingsBase, minimumAge }) {
@@ -967,7 +1082,8 @@ function calculateCastileLeonIsdBonusRate({ operation, group, publicDocument, gi
 }
 
 const regionalIsdBonusRates = { madrid: calculateMadridIsdBonusRate, andalucia: calculateAndalusiaIsdBonusRate,
-  "castilla-y-leon": calculateCastileLeonIsdBonusRate };
+  "castilla-y-leon": calculateCastileLeonIsdBonusRate,
+  galicia: ({ operation, group }) => operation === "herencia" && group === "I" ? 9900 : 0 };
 
 function calculateIsdBonus(inputs) {
   const { territory = "canarias", operation, date, group, quota, publicDocument, previousBonus } = inputs;
@@ -1019,15 +1135,27 @@ if (typeof document !== "undefined") {
   const irpf = bindCalculation(document.getElementById("irpf-form"), fields => {
     const inputs = Object.fromEntries(fields);
     const employment = inputs.incomeMode === "employment" ? calculateEmploymentIncome(inputs) : null;
+    const rental = inputs.incomeMode === "rental"
+      ? calculateRentalIncome({ ...inputs, rentalQualifies: fields.has("rentalQualifies") }) : null;
     if (employment) inputs.base = formatCents(employment.taxable);
+    if (rental) inputs.base = formatCents(rental.taxable);
     const automatic = inputs.minimumMode === "individual";
     if (automatic) Object.assign(inputs, calculateIndividualMinimum(irpfData, inputs));
     const general = calculateIrpfGeneral(irpfData, inputs);
     const savings = calculateIrpfSavings(irpfData, inputs);
     const total = general.state + general.regional + savings.state + savings.regional;
     const minimum = automatic ? `Mínimo aplicado · General estatal ${inputs.stateMinimum} € y autonómico ${inputs.regionalMinimum} € · Ahorro estatal ${inputs.stateSavingsMinimum} € y autonómico ${inputs.regionalSavingsMinimum} € | ` : "";
-    const income = employment ? `Salario · Otros gastos ${euros(employment.expense)} · Reducción por trabajo ${euros(employment.reduction)} · Base liquidable general ${euros(employment.taxable)} | ` : "";
-    const result = `${income}${minimum}Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
+    let income = "";
+    if (employment) {
+      income = `Salario · Otros gastos ${euros(employment.expense)} · Reducción por trabajo ${euros(employment.reduction)} · Base liquidable general ${euros(employment.taxable)} | `;
+    } else if (rental) {
+      const signedNet = rental.net < 0n ? `−${euros(-rental.net)}` : euros(rental.net);
+      income = `Alquiler · Gastos sujetos a límite deducidos ${euros(rental.deductible)} · Exceso pendiente ${euros(rental.carry)} · Rendimiento neto ${signedNet} · Reducción ${rental.rate / 100} % (${euros(rental.reduction)}) · Base liquidable general ${euros(rental.taxable)} | `;
+    }
+    const annualities = !inputs.annualities || toCents(inputs.annualities) === 0n ? "" : general.annualityApplied
+      ? "Anualidades por alimentos · Base general gravada por separado según los arts. 64 y 75 | "
+      : "Anualidades por alimentos · Se aplica la escala ordinaria porque el importe alcanza o supera la base liquidable general | ";
+    const result = `${income}${minimum}${annualities}Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
     if (!fields.has("estimateDifferential") && !fields.has("estimateMaternity")) return result;
     const { net, payments, differential, appliedWorkDeduction } = calculateIrpfDifferential({
       ...inputs, state: general.state + savings.state, regional: general.regional + savings.regional,
@@ -1052,10 +1180,15 @@ if (typeof document !== "undefined") {
     const available = Object.keys(irpfData.autonomicas[irpf.elements.territory.value]).reverse();
     years.replaceChildren(...available.map(year => new Option(year, year)));
     if (available.includes(previous)) years.value = previous;
+    const estimate = years.value === "2026";
     document.getElementById("irpf-catalunya-source").hidden = irpf.elements.territory.value !== "catalunya";
-    document.getElementById("irpf-minimum-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-${years.value}/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html`;
-    document.getElementById("irpf-ahorro-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_4-gravamen-base-liquidable-ahorro.html`;
-    document.getElementById("irpf-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html`;
+    document.getElementById("irpf-2026-note").hidden = !estimate;
+    const canaryLaw = "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008";
+    const taxLaw = "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764";
+    document.getElementById("irpf-minimum-aeat").href = estimate ? canaryLaw : `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-${years.value}/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html`;
+    document.getElementById("irpf-ahorro-aeat").href = estimate ? `${taxLaw}#a66` : `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_4-gravamen-base-liquidable-ahorro.html`;
+    document.getElementById("irpf-aeat").href = estimate ? canaryLaw : `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html`;
+    irpf.elements.rentalContractDate.max = `${years.value}-12-31`;
   }
   irpf.elements.territory.addEventListener("change", updateYears);
   irpf.elements.year.addEventListener("change", updateYears);
@@ -1063,10 +1196,20 @@ if (typeof document !== "undefined") {
   function updateIrpfFields() {
     const automatic = irpf.elements.minimumMode.value === "individual";
     const employment = irpf.elements.incomeMode.value === "employment";
-    setFieldAvailable(irpf.elements.base, !employment);
+    const rental = irpf.elements.incomeMode.value === "rental";
+    setFieldAvailable(irpf.elements.base, !employment && !rental);
     setFieldAvailable(irpf.elements.workGross, employment);
     setFieldAvailable(irpf.elements.workContributions, employment);
     irpf.querySelector("#irpf-employment-note").hidden = !employment;
+    const rentalFields = irpf.querySelector("#irpf-rental");
+    rentalFields.hidden = !rental;
+    rentalFields.disabled = !rental;
+    const { rentalContractDate, rentalQualifies, rentalScenario, rentalOldRent, rentalNewRent } = irpf.elements;
+    const newContract = rental && rentalQualifies.checked && rentalContractDate.value >= "2023-05-26";
+    setFieldAvailable(rentalScenario, newContract);
+    const reducedRent = newContract && rentalScenario.value === "rebaja";
+    setFieldAvailable(rentalOldRent, reducedRent);
+    setFieldAvailable(rentalNewRent, reducedRent);
     irpf.querySelector("#irpf-savings").hidden = employment;
     setFieldAvailable(irpf.elements.savingsBase, !employment);
     setFieldAvailable(irpf.elements.internationalDeduction, !employment);
@@ -1079,9 +1222,13 @@ if (typeof document !== "undefined") {
       setFieldAvailable(irpf.elements[name], !automatic && !employment);
     }
     document.getElementById("irpf-minimum-note").hidden = !automatic;
+    setFieldAvailable(irpf.elements.annualities, irpf.elements.useAnnualities.checked);
   }
   irpf.elements.minimumMode.addEventListener("change", updateIrpfFields);
   irpf.elements.incomeMode.addEventListener("change", updateIrpfFields);
+  for (const name of ["rentalContractDate", "rentalQualifies", "rentalScenario", "useAnnualities"]) {
+    irpf.elements[name].addEventListener("change", updateIrpfFields);
+  }
   updateIrpfFields();
 
   const isdData = JSON.parse(document.getElementById("isd-data").textContent);
@@ -1098,18 +1245,21 @@ if (typeof document !== "undefined") {
         fundsJustified: fields.has("fundsJustified")
       };
       const fromBase = inputs.mode !== "quota";
-      const reductions = inputs.mode === "gross" ? calculateIsdReductions(inputs) : null;
+      const galicia = inputs.territory === "galicia";
+      const reductions = inputs.mode === "gross"
+        ? (galicia ? calculateGaliciaReductions(inputs) : calculateIsdReductions(inputs)) : null;
       if (reductions) inputs.liquidBase = formatCents(reductions.liquid);
       const result = fromBase ? calculateIsdFromBase(isdData[inputs.territory], inputs) : calculateIsdBonus(inputs);
       const { eligible, rate, bonus, after } = result;
-      const label = eligible ? `Bonificación del ${(rate / 100).toLocaleString("es-ES")} %` : "Sin bonificación con los datos indicados";
+      const benefit = galicia ? "Deducción" : "Bonificación";
+      const label = eligible ? `${benefit} del ${(rate / 100).toLocaleString("es-ES")} %` : `Sin ${benefit.toLowerCase()} en cuota con los datos indicados`;
       const detail = fromBase
         ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
         : "";
       const breakdown = reductions
         ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Vivienda heredada ${euros(reductions.homeInheritance)} · Seguro de vida ${euros(reductions.insurance)} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
         : "";
-      return `${breakdown}${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
+      return `${breakdown}${detail}${label} · ${benefit} aplicada ${euros(bonus)} · Cuota restante ${euros(after)}`;
     });
     function updateIsdMode() {
       const { mode, group, housingDonation, territory, date } = isd.elements;
@@ -1117,13 +1267,14 @@ if (typeof document !== "undefined") {
       const andalucia = territory.value === "andalucia";
       const canarias = territory.value === "canarias";
       const castillaLeon = territory.value === "castilla-y-leon";
+      const galicia = territory.value === "galicia";
+      const inheritance = form.dataset.operation === "herencia";
       const newMadridRules = madrid && date.value >= "2025-07-01";
       const newAndalusiaRules = andalucia && date.value >= "2026-01-01";
       const grossOption = mode.querySelector('option[value="gross"]');
-      grossOption.disabled = !canarias;
-      if (!canarias && mode.value === "gross") mode.value = "base";
+      grossOption.disabled = !(canarias || (galicia && inheritance));
+      if (grossOption.disabled && mode.value === "gross") mode.value = "base";
       const gross = mode.value === "gross";
-      const inheritance = form.dataset.operation === "herencia";
       date.min = isdCoverageStart[territory.value];
       const panel = form.closest("section");
       for (const note of panel.querySelectorAll("[data-note]")) {
@@ -1135,25 +1286,28 @@ if (typeof document !== "undefined") {
         note.hidden = !visible[note.dataset.note];
       }
       form.querySelector("[data-donation-conditions]").hidden = inheritance;
+      form.querySelector("[data-public-document-label]").textContent = galicia
+        ? "La donación se formalizó en escritura pública."
+        : "La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.";
       const availability = {
         liquidBase: mode.value === "base",
         assets: mode.value !== "quota" && !andalucia,
         quota: mode.value === "quota",
         grossBase: gross,
-        age: gross && (inheritance || housingDonation.checked),
+        age: gross && (galicia ? group.value === "I" : inheritance || housingDonation.checked),
         disability: gross && inheritance,
-        relation: gross && inheritance && group.value === "II",
+        relation: canarias && gross && inheritance && group.value === "II",
         otherReductions: gross,
-        inheritedHome: gross && inheritance,
-        totalHome: gross && inheritance,
-        lifeInsurance: gross && inheritance,
+        inheritedHome: canarias && gross && inheritance,
+        totalHome: canarias && gross && inheritance,
+        lifeInsurance: canarias && gross && inheritance,
         housingDonation: gross && !inheritance,
         previousBonus: canarias && !inheritance,
         publicDocument: !inheritance,
         consanguineous: madrid && !newMadridRules && group.value === "III",
         taxableGift: (madrid || andalucia) && !inheritance,
         privateDocumentAllowed: (newMadridRules || newAndalusiaRules) && !inheritance,
-        fundsJustified: !canarias && !inheritance,
+        fundsJustified: (madrid || andalucia || castillaLeon) && !inheritance,
         giftedAsset: (andalucia || castillaLeon) && !inheritance
       };
       for (const [name, enabled] of Object.entries(availability)) {

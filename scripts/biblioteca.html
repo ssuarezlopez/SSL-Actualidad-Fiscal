@@ -83,7 +83,7 @@ summary {cursor: pointer; font-weight: 600}
     <h2 id="tpo">Simulador de TPO</h2>
     <p><strong>Vivienda usada:</strong> tarifa general en las 15 comunidades de régimen común desde 2025 y en Andalucía desde 2022. <strong>Bienes muebles:</strong> Canarias, Cataluña, Galicia y Madrid desde 2025. <strong>Turismos usados de combustión:</strong> Canarias desde 2025. Cobertura hasta el 29/11/2026.</p>
     <p class="metadata">Para vivienda usada se calcula la adquisición completa por un único comprador, sin cargas deducibles. Las operaciones de bienes muebles y turismos son compraventas entre particulares. El supuesto general de bienes muebles excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
-    <details><summary>Cobertura de otras operaciones</summary><p>Préstamo simple entre particulares, alquiler estable de vivienda, fianza independiente y constitución onerosa de pensión en las 15 comunidades de régimen común. En Canarias también se cubre el otorgamiento de concesiones sobre inmuebles o bienes muebles y las opciones de compra de inmuebles al tipo general. Consulta el supuesto antes de calcular la cuota.</p></details>
+    <details><summary>Cobertura de otras operaciones</summary><p>Préstamo simple entre particulares, arrendamientos de inmuebles, fianza independiente y constitución onerosa de pensión en las 15 comunidades de régimen común. En Canarias también se cubre el otorgamiento de concesiones sobre inmuebles o bienes muebles y las opciones de compra y subastas inmobiliarias al tipo general. Consulta el supuesto antes de calcular la cuota.</p></details>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
       <div class="form-grid">
@@ -143,7 +143,7 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="irpf">
     <h2 id="irpf">Simulador de IRPF</h2>
-    <p class="metadata">Cuotas estatal y autonómica de 2024 y 2025 en las 15 comunidades de régimen común. Parte de tus bases liquidables o del salario bruto si es tu única renta. Puedes calcular el mínimo individual ordinario o indicar los mínimos aplicables a tu caso.</p>
+    <p class="metadata">Cuotas estatal y autonómica de 2024 y 2025 en las 15 comunidades de régimen común. En Canarias también puedes estimar 2026. Parte de tus bases liquidables, del salario como única renta o del alquiler de una vivienda como única renta general.</p>
     <form id="irpf-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Comunidad de residencia
@@ -151,7 +151,7 @@ summary {cursor: pointer; font-weight: 600}
         </label>
         <label>Ejercicio fiscal <select name="year" required></select></label>
         <label>Punto de partida
-          <select name="incomeMode"><option value="bases">Bases liquidables ya calculadas</option><option value="employment">Salario como única renta</option></select>
+          <select name="incomeMode"><option value="bases">Bases liquidables ya calculadas</option><option value="employment">Salario como única renta</option><option value="rental">Alquiler de una vivienda como única renta general</option></select>
         </label>
         <label>Base liquidable general en euros <input name="base" inputmode="decimal" placeholder="Ej. 30.000,00" required></label>
         <label hidden>Salario íntegro anual sujeto a IRPF <input name="workGross" inputmode="decimal" placeholder="Ej. 25.000,00" required disabled></label>
@@ -163,8 +163,34 @@ summary {cursor: pointer; font-weight: 600}
         <label>Parte del mínimo estatal imputable a la base general <input name="stateMinimum" inputmode="decimal" required></label>
         <label>Parte del mínimo autonómico imputable a la base general <input name="regionalMinimum" inputmode="decimal" required></label>
       </div>
-      <p id="irpf-employment-note" class="metadata" hidden>Para salario ordinario en declaración individual, sin otros rendimientos, cotizaciones especiales, gastos adicionales ni reducciones de la base liquidable. Al estimar la cuota diferencial, se aplica la deducción por rendimientos del trabajo vigente en 2025 cuando procede. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a19">Ley del IRPF · Arts. 19 y 20</a> · <a href="https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c18-cuota-liquida-resultante-autoliquidacion/deducciones-cuota-liquida-total/deduccion-obtencion-rendimientos-trabajo.html">AEAT · Deducción por rendimientos del trabajo en 2025, DA 61.ª</a></p>
-      <p id="irpf-minimum-note" class="metadata" hidden>Disponible en declaración individual sin discapacidad y sin mínimo por ascendientes o descendientes. <a id="irpf-minimum-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Mínimos por ejercicio y comunidad</a></p>
+      <p id="irpf-2026-note" class="metadata" hidden>Estimación de Canarias con las normas publicadas hasta el 30/11/2026. La cuota diferencial admite las deducciones autonómicas ya calculadas.</p>
+      <p id="irpf-employment-note" class="metadata" hidden>Para salario ordinario en declaración individual, sin otros rendimientos, cotizaciones especiales, gastos adicionales ni reducciones de la base liquidable. La estimación de la cuota diferencial aplica la deducción por rendimientos del trabajo de 2025 o 2026 cuando procede. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a19">Ley del IRPF · Arts. 19 y 20</a> · <a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2026-3810#a28">RDL 5/2026 · Deducción por trabajo de 2026</a></p>
+      <fieldset id="irpf-rental" hidden disabled>
+        <legend>Rendimiento del alquiler</legend>
+        <p class="metadata">Introduce los importes fiscales que correspondan a tu participación en un único inmueble. Este supuesto parte de un alquiler activo todo el ejercicio o desde la adquisición en el mismo ejercicio, sin períodos de imputación inmobiliaria, arrendamiento a familiares, saldos pendientes ni reducciones de la base general.</p>
+        <div class="form-grid">
+          <label>Fecha del contrato <input name="rentalContractDate" type="date" required></label>
+          <label>Ingresos íntegros del ejercicio <input name="rentalGross" inputmode="decimal" placeholder="Ej. 12.000,00" required></label>
+          <label>Intereses, financiación, reparación y conservación del ejercicio <input name="rentalLimitedCosts" inputmode="decimal" placeholder="0,00"></label>
+          <label>Otros gastos deducibles, incluida la amortización fiscal <input name="rentalOtherCosts" inputmode="decimal" placeholder="0,00"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="rentalQualifies"> El contrato se destina a vivienda permanente, cumple los requisitos legales y los rendimientos se declaran antes del inicio de un procedimiento de comprobación.</label>
+        <div class="form-grid">
+          <label hidden>Supuesto acreditado de reducción
+            <select name="rentalScenario" disabled>
+              <option value="general">50 % · General</option>
+              <option value="rehabilitacion">60 % · Rehabilitación fiscal en los dos años anteriores al contrato</option>
+              <option value="social">70 % · Alquiler social, alojamiento vulnerable o programa público con renta limitada</option>
+              <option value="joven">70 % · Primer alquiler a arrendatario de 18 a 35 años en zona tensionada</option>
+              <option value="rebaja">90 % · Nuevo contrato del mismo arrendador en zona tensionada con rebaja superior al 5 %</option>
+            </select>
+          </label>
+          <label hidden>Renta anterior actualizada <input name="rentalOldRent" inputmode="decimal" required disabled></label>
+          <label hidden>Renta inicial del nuevo contrato <input name="rentalNewRent" inputmode="decimal" required disabled></label>
+        </div>
+        <p class="metadata">Selecciona el supuesto de mayor porcentaje cuyos requisitos se cumplan. Indica ambas rentas con la misma periodicidad para comprobar la rebaja. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a23">Ley del IRPF · Art. 23</a> · <a href="https://www.boe.es/eli/es/l/2023/05/24/12">Ley 12/2023 · Régimen transitorio</a></p>
+      </fieldset>
+      <p id="irpf-minimum-note" class="metadata" hidden>Disponible en declaración individual sin discapacidad y sin mínimo por ascendientes o descendientes. <a id="irpf-minimum-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">Mínimos por ejercicio y comunidad</a></p>
       <details id="irpf-savings">
         <summary>Base del ahorro</summary>
         <div class="form-grid">
@@ -172,6 +198,12 @@ summary {cursor: pointer; font-weight: 600}
           <label>Parte del mínimo estatal imputable al ahorro <input name="stateSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
           <label>Parte del mínimo autonómico imputable al ahorro <input name="regionalSavingsMinimum" inputmode="decimal" placeholder="0,00"></label>
         </div>
+      </details>
+      <details>
+        <summary>Anualidades por alimentos a los hijos</summary>
+        <label class="check"><input type="checkbox" name="useAnnualities"> Las anualidades cumplen los requisitos legales y carezco del derecho al mínimo por descendientes por los hijos a los que se abonan.</label>
+        <label hidden>Importe anual satisfecho <input name="annualities" inputmode="decimal" required disabled></label>
+        <p class="metadata">Incluye los importes fijados judicialmente o por convenio regulador con la formalización legal exigida. Introduce el mínimo aplicable sin sumar el incremento de 1.980 €: el simulador lo incorpora si procede. <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a64">Ley del IRPF · Arts. 64 y 75</a></p>
       </details>
       <details>
         <summary>Estimar la cuota diferencial</summary>
@@ -200,8 +232,8 @@ summary {cursor: pointer; font-weight: 600}
       <button type="submit">Calcular IRPF</button>
       <output aria-live="polite"></output>
     </form>
-    <details><summary>Cobertura del IRPF</summary><p>Para actividades económicas, alquileres, ganancias o pérdidas patrimoniales y otras rentas, introduce las bases ya calculadas. La cuota diferencial admite las deducciones que hayas calculado. Quedan fuera Ceuta y Melilla, los regímenes forales, las anualidades por alimentos y las rentas exentas con progresividad.</p></details>
-    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala del ahorro, arts. 66 y 76</a></p>
+    <details><summary>Cobertura del IRPF</summary><p>Para actividades económicas, ganancias o pérdidas patrimoniales y supuestos de alquiler distintos de los descritos, introduce las bases ya calculadas. La cuota diferencial admite las deducciones que hayas calculado. Quedan por incorporar Ceuta y Melilla y las rentas exentas con progresividad.</p></details>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">Escala del ahorro, arts. 66 y 76</a></p>
     <p id="irpf-catalunya-source" hidden><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951">Código tributario de Cataluña · art. 611-1</a> · <a href="https://www.boe.es/eli/es-ct/dl/2025/03/25/5">Decreto-ley 5/2025 · cambio de escala desde 2025</a></p>
   </section>
   <span id="isd"></span>

@@ -42,11 +42,43 @@ function calculateEmploymentIncome({ year, workGross, workContributions }) {
     reduction = (236434n * 10000n - (beforeExpenses - 1767352n) * 11400n + 5000n) / 10000n;
   }
   if (reduction > net) reduction = net;
+  const workAllowance = { "2025": [1657600n, 1827600n, 34000n], "2026": [1709400n, 2004845n, 59089n] }[year];
   let deduction = 0n;
-  if (year === "2025" && gross < 1827600n) {
-    deduction = gross <= 1657600n ? 34000n : 34000n - rateQuota(gross - 1657600n, 2000);
+  if (workAllowance) {
+    const [fullLimit, upperLimit, maximum] = workAllowance;
+    if (gross < upperLimit) deduction = gross <= fullLimit ? maximum : maximum - rateQuota(gross - fullLimit, 2000);
   }
   return { expense, reduction, taxable: net - reduction, deduction };
+}
+
+function calculateRentalIncome({ year, rentalContractDate, rentalGross, rentalLimitedCosts, rentalOtherCosts,
+  rentalQualifies, rentalScenario, rentalOldRent, rentalNewRent }) {
+  if (!rentalContractDate || rentalContractDate > `${year}-12-31`) {
+    throw new Error("Revisa la fecha del contrato. Debe ser anterior o igual al último día del ejercicio.");
+  }
+  const gross = toCents(rentalGross);
+  const limited = toCents(rentalLimitedCosts || "0");
+  const other = toCents(rentalOtherCosts || "0");
+  const deductible = limited < gross ? limited : gross;
+  const net = gross - deductible - other;
+  let rate = 0;
+  if (rentalQualifies && net > 0n) {
+    if (rentalContractDate < "2023-05-26") {
+      rate = 6000;
+    } else {
+      rate = { general: 5000, rehabilitacion: 6000, social: 7000, joven: 7000, rebaja: 9000 }[rentalScenario];
+      if (!rate) throw new Error("Selecciona el supuesto de reducción aplicable al alquiler.");
+      if (rentalScenario === "rebaja") {
+        const oldRent = toCents(rentalOldRent || "0");
+        const newRent = toCents(rentalNewRent || "0");
+        if (oldRent === 0n || newRent === 0n || newRent * 100n >= oldRent * 95n) {
+          throw new Error("La renta inicial debe ser más de un 5 % inferior a la renta anterior actualizada.");
+        }
+      }
+    }
+  }
+  const reduction = rateQuota(net > 0n ? net : 0n, rate);
+  return { net, deductible, carry: limited - deductible, reduction, rate, taxable: net > 0n ? net - reduction : 0n };
 }
 
 function calculateMaternity({ maternityMonths, maternityIncrease, maternityAdvance }) {
@@ -122,7 +154,34 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
 }
 
 const isdCoverageStart = { canarias: "2023-09-06", madrid: "2025-01-01", andalucia: "2025-01-01",
-  "castilla-y-leon": "2025-01-01" };
+  "castilla-y-leon": "2025-01-01", galicia: "2025-01-01" };
+
+function calculateGaliciaReductions({ group, age, disability, grossBase, assets, otherReductions }) {
+  const base = toCents(grossBase);
+  const other = toCents(otherReductions || "0");
+  const degree = Number(disability);
+  if (disability === "" || !Number.isInteger(degree) || degree < 0 || degree > 100) {
+    throw new Error("Revisa el grado de discapacidad.");
+  }
+  let kinship = { II: 100000000n, III: 2500000n, IV: 0n }[group];
+  if (group === "I") {
+    const years = Number(age);
+    if (!age || !Number.isInteger(years) || years < 0 || years >= 21) {
+      throw new Error("En el grupo I, indica la edad del descendiente o adoptado menor de 21 años.");
+    }
+    kinship = BigInt(1000000 + Math.min(5, 21 - years) * 100000) * 100n;
+  }
+  if (kinship === undefined) throw new Error("Selecciona un grupo de parentesco válido.");
+  let personal = 0n;
+  if (degree >= 65) {
+    personal = ["I", "II"].includes(group) && toCents(assets) <= 300000000n ? base : 30000000n;
+  } else if (degree >= 33) {
+    personal = 15000000n;
+  }
+  const deductions = kinship + personal + other;
+  return { kinship, personal, other, housing: 0n, homeInheritance: 0n, insurance: 0n,
+    liquid: deductions >= base ? 0n : base - deductions };
+}
 
 function calculateIsdFromBase(data, inputs) {
   const base = toCents(inputs.liquidBase);
@@ -130,9 +189,14 @@ function calculateIsdFromBase(data, inputs) {
     throw new Error("La base liquidable de la donación no puede superar su base imponible.");
   }
   const assets = data.coeficientes.length > 1 ? toCents(inputs.assets) : 0n;
-  const gross = applyScale(base, data.tarifa);
   const column = { I: 1, II: 1, III: 2, IV: 3 }[inputs.group];
   if (!column) throw new Error("Selecciona un grupo de parentesco válido.");
+  let scale = data.tarifa;
+  if (data.tarifa_grupos_i_ii && column === 1) {
+    scale = inputs.operation === "donacion" && inputs.publicDocument
+      ? data.tarifa_donacion_escritura : data.tarifa_grupos_i_ii;
+  }
+  const gross = applyScale(base, scale);
   const band = data.coeficientes.findIndex(([ceiling]) => ceiling === null || assets <= BigInt(ceiling));
   const coefficient = data.coeficientes[band][column];
   const multiplied = rateQuota(gross, coefficient);
@@ -147,7 +211,7 @@ function calculateIsdFromBase(data, inputs) {
     ...calculateIsdBonus({ ...inputs, quota: formatCents(tax) }) };
 }
 
-function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regionalMinimum }) {
+function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regionalMinimum, annualities }) {
   const regional = data.autonomicas[territory]?.[year];
   if (!regional) throw new Error("Ejercicio y comunidad fuera de la cobertura verificada.");
   const taxable = toCents(base);
@@ -158,10 +222,15 @@ function calculateIrpfGeneral(data, { territory, year, base, stateMinimum, regio
   }
 
 
-  return {
-    state: applyScale(taxable, data.estatal) - applyScale(stateMin, data.estatal),
-    regional: applyScale(taxable, regional) - applyScale(regionalMin, regional)
+  const paid = toCents(annualities || "0");
+  const annualityApplied = paid > 0n && paid < taxable;
+  const calculate = (scale, minimum) => {
+    if (!annualityApplied) return applyScale(taxable, scale) - applyScale(minimum, scale);
+    const split = applyScale(paid, scale) + applyScale(taxable - paid, scale);
+    const result = split - applyScale(minimum + 198000n, scale);
+    return result > 0n ? result : 0n;
   };
+  return { state: calculate(data.estatal, stateMin), regional: calculate(regional, regionalMin), annualityApplied };
 }
 
 function calculateIndividualMinimum(data, { territory, year, base, savingsBase, minimumAge }) {
@@ -215,7 +284,8 @@ function calculateCastileLeonIsdBonusRate({ operation, group, publicDocument, gi
 }
 
 const regionalIsdBonusRates = { madrid: calculateMadridIsdBonusRate, andalucia: calculateAndalusiaIsdBonusRate,
-  "castilla-y-leon": calculateCastileLeonIsdBonusRate };
+  "castilla-y-leon": calculateCastileLeonIsdBonusRate,
+  galicia: ({ operation, group }) => operation === "herencia" && group === "I" ? 9900 : 0 };
 
 function calculateIsdBonus(inputs) {
   const { territory = "canarias", operation, date, group, quota, publicDocument, previousBonus } = inputs;
@@ -267,15 +337,27 @@ if (typeof document !== "undefined") {
   const irpf = bindCalculation(document.getElementById("irpf-form"), fields => {
     const inputs = Object.fromEntries(fields);
     const employment = inputs.incomeMode === "employment" ? calculateEmploymentIncome(inputs) : null;
+    const rental = inputs.incomeMode === "rental"
+      ? calculateRentalIncome({ ...inputs, rentalQualifies: fields.has("rentalQualifies") }) : null;
     if (employment) inputs.base = formatCents(employment.taxable);
+    if (rental) inputs.base = formatCents(rental.taxable);
     const automatic = inputs.minimumMode === "individual";
     if (automatic) Object.assign(inputs, calculateIndividualMinimum(irpfData, inputs));
     const general = calculateIrpfGeneral(irpfData, inputs);
     const savings = calculateIrpfSavings(irpfData, inputs);
     const total = general.state + general.regional + savings.state + savings.regional;
     const minimum = automatic ? `Mínimo aplicado · General estatal ${inputs.stateMinimum} € y autonómico ${inputs.regionalMinimum} € · Ahorro estatal ${inputs.stateSavingsMinimum} € y autonómico ${inputs.regionalSavingsMinimum} € | ` : "";
-    const income = employment ? `Salario · Otros gastos ${euros(employment.expense)} · Reducción por trabajo ${euros(employment.reduction)} · Base liquidable general ${euros(employment.taxable)} | ` : "";
-    const result = `${income}${minimum}Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
+    let income = "";
+    if (employment) {
+      income = `Salario · Otros gastos ${euros(employment.expense)} · Reducción por trabajo ${euros(employment.reduction)} · Base liquidable general ${euros(employment.taxable)} | `;
+    } else if (rental) {
+      const signedNet = rental.net < 0n ? `−${euros(-rental.net)}` : euros(rental.net);
+      income = `Alquiler · Gastos sujetos a límite deducidos ${euros(rental.deductible)} · Exceso pendiente ${euros(rental.carry)} · Rendimiento neto ${signedNet} · Reducción ${rental.rate / 100} % (${euros(rental.reduction)}) · Base liquidable general ${euros(rental.taxable)} | `;
+    }
+    const annualities = !inputs.annualities || toCents(inputs.annualities) === 0n ? "" : general.annualityApplied
+      ? "Anualidades por alimentos · Base general gravada por separado según los arts. 64 y 75 | "
+      : "Anualidades por alimentos · Se aplica la escala ordinaria porque el importe alcanza o supera la base liquidable general | ";
+    const result = `${income}${minimum}${annualities}Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
     if (!fields.has("estimateDifferential") && !fields.has("estimateMaternity")) return result;
     const { net, payments, differential, appliedWorkDeduction } = calculateIrpfDifferential({
       ...inputs, state: general.state + savings.state, regional: general.regional + savings.regional,
@@ -300,10 +382,15 @@ if (typeof document !== "undefined") {
     const available = Object.keys(irpfData.autonomicas[irpf.elements.territory.value]).reverse();
     years.replaceChildren(...available.map(year => new Option(year, year)));
     if (available.includes(previous)) years.value = previous;
+    const estimate = years.value === "2026";
     document.getElementById("irpf-catalunya-source").hidden = irpf.elements.territory.value !== "catalunya";
-    document.getElementById("irpf-minimum-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-${years.value}/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html`;
-    document.getElementById("irpf-ahorro-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_4-gravamen-base-liquidable-ahorro.html`;
-    document.getElementById("irpf-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html`;
+    document.getElementById("irpf-2026-note").hidden = !estimate;
+    const canaryLaw = "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008";
+    const taxLaw = "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764";
+    document.getElementById("irpf-minimum-aeat").href = estimate ? canaryLaw : `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-${years.value}/c14-adecuacion-impuesto-circunstancias-personales/minimo-autonomico-personal-familiar/cuadro-minimos-personales-familiares-estatal-autonomicos.html`;
+    document.getElementById("irpf-ahorro-aeat").href = estimate ? `${taxLaw}#a66` : `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_4-gravamen-base-liquidable-ahorro.html`;
+    document.getElementById("irpf-aeat").href = estimate ? canaryLaw : `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html`;
+    irpf.elements.rentalContractDate.max = `${years.value}-12-31`;
   }
   irpf.elements.territory.addEventListener("change", updateYears);
   irpf.elements.year.addEventListener("change", updateYears);
@@ -311,10 +398,20 @@ if (typeof document !== "undefined") {
   function updateIrpfFields() {
     const automatic = irpf.elements.minimumMode.value === "individual";
     const employment = irpf.elements.incomeMode.value === "employment";
-    setFieldAvailable(irpf.elements.base, !employment);
+    const rental = irpf.elements.incomeMode.value === "rental";
+    setFieldAvailable(irpf.elements.base, !employment && !rental);
     setFieldAvailable(irpf.elements.workGross, employment);
     setFieldAvailable(irpf.elements.workContributions, employment);
     irpf.querySelector("#irpf-employment-note").hidden = !employment;
+    const rentalFields = irpf.querySelector("#irpf-rental");
+    rentalFields.hidden = !rental;
+    rentalFields.disabled = !rental;
+    const { rentalContractDate, rentalQualifies, rentalScenario, rentalOldRent, rentalNewRent } = irpf.elements;
+    const newContract = rental && rentalQualifies.checked && rentalContractDate.value >= "2023-05-26";
+    setFieldAvailable(rentalScenario, newContract);
+    const reducedRent = newContract && rentalScenario.value === "rebaja";
+    setFieldAvailable(rentalOldRent, reducedRent);
+    setFieldAvailable(rentalNewRent, reducedRent);
     irpf.querySelector("#irpf-savings").hidden = employment;
     setFieldAvailable(irpf.elements.savingsBase, !employment);
     setFieldAvailable(irpf.elements.internationalDeduction, !employment);
@@ -327,9 +424,13 @@ if (typeof document !== "undefined") {
       setFieldAvailable(irpf.elements[name], !automatic && !employment);
     }
     document.getElementById("irpf-minimum-note").hidden = !automatic;
+    setFieldAvailable(irpf.elements.annualities, irpf.elements.useAnnualities.checked);
   }
   irpf.elements.minimumMode.addEventListener("change", updateIrpfFields);
   irpf.elements.incomeMode.addEventListener("change", updateIrpfFields);
+  for (const name of ["rentalContractDate", "rentalQualifies", "rentalScenario", "useAnnualities"]) {
+    irpf.elements[name].addEventListener("change", updateIrpfFields);
+  }
   updateIrpfFields();
 
   const isdData = JSON.parse(document.getElementById("isd-data").textContent);
@@ -346,18 +447,21 @@ if (typeof document !== "undefined") {
         fundsJustified: fields.has("fundsJustified")
       };
       const fromBase = inputs.mode !== "quota";
-      const reductions = inputs.mode === "gross" ? calculateIsdReductions(inputs) : null;
+      const galicia = inputs.territory === "galicia";
+      const reductions = inputs.mode === "gross"
+        ? (galicia ? calculateGaliciaReductions(inputs) : calculateIsdReductions(inputs)) : null;
       if (reductions) inputs.liquidBase = formatCents(reductions.liquid);
       const result = fromBase ? calculateIsdFromBase(isdData[inputs.territory], inputs) : calculateIsdBonus(inputs);
       const { eligible, rate, bonus, after } = result;
-      const label = eligible ? `Bonificación del ${(rate / 100).toLocaleString("es-ES")} %` : "Sin bonificación con los datos indicados";
+      const benefit = galicia ? "Deducción" : "Bonificación";
+      const label = eligible ? `${benefit} del ${(rate / 100).toLocaleString("es-ES")} %` : `Sin ${benefit.toLowerCase()} en cuota con los datos indicados`;
       const detail = fromBase
         ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
         : "";
       const breakdown = reductions
         ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Vivienda heredada ${euros(reductions.homeInheritance)} · Seguro de vida ${euros(reductions.insurance)} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
         : "";
-      return `${breakdown}${detail}${label} · Importe bonificado ${euros(bonus)} · Cuota restante ${euros(after)}`;
+      return `${breakdown}${detail}${label} · ${benefit} aplicada ${euros(bonus)} · Cuota restante ${euros(after)}`;
     });
     function updateIsdMode() {
       const { mode, group, housingDonation, territory, date } = isd.elements;
@@ -365,13 +469,14 @@ if (typeof document !== "undefined") {
       const andalucia = territory.value === "andalucia";
       const canarias = territory.value === "canarias";
       const castillaLeon = territory.value === "castilla-y-leon";
+      const galicia = territory.value === "galicia";
+      const inheritance = form.dataset.operation === "herencia";
       const newMadridRules = madrid && date.value >= "2025-07-01";
       const newAndalusiaRules = andalucia && date.value >= "2026-01-01";
       const grossOption = mode.querySelector('option[value="gross"]');
-      grossOption.disabled = !canarias;
-      if (!canarias && mode.value === "gross") mode.value = "base";
+      grossOption.disabled = !(canarias || (galicia && inheritance));
+      if (grossOption.disabled && mode.value === "gross") mode.value = "base";
       const gross = mode.value === "gross";
-      const inheritance = form.dataset.operation === "herencia";
       date.min = isdCoverageStart[territory.value];
       const panel = form.closest("section");
       for (const note of panel.querySelectorAll("[data-note]")) {
@@ -383,25 +488,28 @@ if (typeof document !== "undefined") {
         note.hidden = !visible[note.dataset.note];
       }
       form.querySelector("[data-donation-conditions]").hidden = inheritance;
+      form.querySelector("[data-public-document-label]").textContent = galicia
+        ? "La donación se formalizó en escritura pública."
+        : "La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.";
       const availability = {
         liquidBase: mode.value === "base",
         assets: mode.value !== "quota" && !andalucia,
         quota: mode.value === "quota",
         grossBase: gross,
-        age: gross && (inheritance || housingDonation.checked),
+        age: gross && (galicia ? group.value === "I" : inheritance || housingDonation.checked),
         disability: gross && inheritance,
-        relation: gross && inheritance && group.value === "II",
+        relation: canarias && gross && inheritance && group.value === "II",
         otherReductions: gross,
-        inheritedHome: gross && inheritance,
-        totalHome: gross && inheritance,
-        lifeInsurance: gross && inheritance,
+        inheritedHome: canarias && gross && inheritance,
+        totalHome: canarias && gross && inheritance,
+        lifeInsurance: canarias && gross && inheritance,
         housingDonation: gross && !inheritance,
         previousBonus: canarias && !inheritance,
         publicDocument: !inheritance,
         consanguineous: madrid && !newMadridRules && group.value === "III",
         taxableGift: (madrid || andalucia) && !inheritance,
         privateDocumentAllowed: (newMadridRules || newAndalusiaRules) && !inheritance,
-        fundsJustified: !canarias && !inheritance,
+        fundsJustified: (madrid || andalucia || castillaLeon) && !inheritance,
         giftedAsset: (andalucia || castillaLeon) && !inheritance
       };
       for (const [name, enabled] of Object.entries(availability)) {
