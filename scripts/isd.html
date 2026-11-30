@@ -47,12 +47,21 @@
           <input name="inheritedHome" inputmode="decimal" placeholder="0,00">
           <span class="metadata">Indícalo solo si la vivienda radica en Canarias, se cumple el mantenimiento de cinco años y eres cónyuge, descendiente o adoptado, o colateral del grupo III mayor de 65 años con convivencia acreditada de al menos dos años anteriores al fallecimiento.</span>
         </label>
-        <label>Valor conjunto de esa vivienda (máximo cubierto: 200.000 €)
+        <label>Valor conjunto de la vivienda del causante (el límite de 200.000 € se prorratea)
           <input name="totalHome" inputmode="decimal" placeholder="0,00">
         </label>
         <label>Seguro de vida elegible ya incluido en la base
           <input name="lifeInsurance" inputmode="decimal" placeholder="0,00">
           <span class="metadata">Usa el importe conjunto con derecho a reducción por parentesco con el contratante o asegurado, según corresponda, y sin aplicar un régimen transitorio.</span>
+        </label>
+        <label hidden><span data-business-label>Valor empresarial elegible incluido en la base</span>
+          <input name="businessBase" inputmode="decimal" placeholder="0,00" disabled>
+          <span class="metadata" data-business-note></span>
+        </label>
+        <label class="check" hidden><input type="checkbox" name="businessSecondary" disabled> No existen descendientes ni adoptados del causante y soy ascendiente, adoptante o colateral hasta tercer grado.</label>
+        <label hidden>Aportación elegible a un patrimonio protegido sujeta a Donaciones
+          <input name="protectedContribution" inputmode="decimal" placeholder="0,00" disabled>
+          <span class="metadata">Introduce solo la parte incluida en la base de Donaciones que excede la cuantía calificada como rendimiento del trabajo y cumple la Ley 41/2003.</span>
         </label>
         <label>Otras reducciones compatibles ya calculadas
           <input name="otherReductions" inputmode="decimal" placeholder="0,00">
@@ -85,7 +94,7 @@
         <label class="check" hidden><input type="checkbox" name="privateDocumentAllowed" disabled> La donación consta en documento privado y su eficacia permite prescindir de documento público.</label>
         <label class="check" hidden><input type="checkbox" name="fundsJustified" disabled> El origen de los fondos se ha justificado y consta en el documento de la donación cuando es exigible.</label>
         <label class="check"><input type="checkbox" name="previousBonus"> Hubo una adquisición inter vivos beneficiada por esta bonificación en los tres años anteriores.</label>
-        <label class="check"><input type="checkbox" name="housingDonation"> Donación dineraria única de ascendiente a descendiente o adoptado para adquirir la primera vivienda habitual. Se documenta en escritura pública con ese destino y se cumplen los requisitos del artículo 26 ter.</label>
+        <label class="check"><input type="checkbox" name="housingDonation"> Donación dineraria única de ascendiente a descendiente o adoptado para adquirir, construir o rehabilitar la primera vivienda habitual. La escritura pública especifica el destino y se cumplen los plazos y demás requisitos del artículo 26 ter.</label>
       </fieldset>
       <button type="submit">Calcular {{tituloisd}}</button>
       <output aria-live="polite"></output>
@@ -95,6 +104,7 @@
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2021-17915#a3-9">Andalucía · Ley 5/2021, arts. 37 a 40</a> · <a href="https://www.juntadeandalucia.es/boja/2025/251/2">Andalucía · Ley 8/2025, modificación aplicable desde el 01/01/2026</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOCL-h-2013-90254">Castilla y León · Decreto Legislativo 1/2013, arts. 17 bis, 20 bis y 22</a></p>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2011-18161#a6">Galicia · Decreto Legislativo 1/2011, arts. 6 y 9 a 11</a></p>
+    <p><a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a22">Canarias · Empresa y participaciones en Sucesiones, arts. 22 y 22 bis</a> · <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a26">Canarias · Reducciones en Donaciones, arts. 26 a 26 quinquies</a></p>
     <details {{anclausufructo}}>
       <summary>Valorar usufructo y nuda propiedad</summary>
       <p class="metadata">Valora ambos derechos al constituir un usufructo vitalicio o temporal simple. El resultado muestra el reparto del valor fiscal de la plena propiedad. La cuota y la consolidación del dominio requieren un cálculo distinto.</p>

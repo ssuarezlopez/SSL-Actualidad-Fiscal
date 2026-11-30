@@ -34,6 +34,9 @@ y no transmiten los datos introducidos.
   El modo de alquiler calcula el rendimiento de un solo inmueble como única
   renta general, el límite de financiación y reparaciones y la reducción por
   vivienda según la fecha del contrato y el supuesto acreditado.
+  Para Canarias calcula también, en tributación individual en 2025 y 2026,
+  las deducciones por edad o discapacidad, gastos sanitarios y alquiler
+  de vivienda habitual sin subvenciones.
 - **TPO.** Incluye la compraventa ordinaria de vivienda usada al tipo general en las
   15 comunidades de régimen común, con tramos marginales o tipo sobre todo el
   importe según la comunidad. Conserva los supuestos de vivienda habitual ya
@@ -42,8 +45,11 @@ y no transmiten los datos introducidos.
   el alquiler estable de vivienda, los arrendamientos de inmuebles sujetos y no
   exentos antes de bonificaciones, la fianza personal independiente y la
   constitución onerosa de pensiones en régimen común. En Canarias añade concesiones
-  sobre bienes muebles o inmuebles y opciones de compra y subastas inmobiliarias
-  al tipo general. En Cataluña, la estimación de la vivienda puede diferir del modelo 600
+  sobre bienes muebles o inmuebles, opciones de compra y subastas inmobiliarias.
+  En Canarias, el límite del artículo 31 para vivienda habitual es de 200.000 €
+  desde el 01/01/2025. Se incluyen los tipos reducidos aplicables y algunos
+  beneficios por juventud, violencia de género, tipo de familia, discapacidad y
+  vivienda protegida. En Cataluña, la estimación de la vivienda puede diferir del modelo 600
   por el redondeo del tipo medio.
 - **Sucesiones y Donaciones.** Cada operación tiene su propio formulario. Ambos
   comparten tarifa, coeficientes, reglas territoriales y valoración de usufructo y
@@ -53,7 +59,10 @@ y no transmiten los datos introducidos.
   e incluye la bonificación del 99 % cuando proceda. En Canarias también se puede
   partir de la base imponible para calcular las reducciones cubiertas por
   parentesco, edad, discapacidad, vivienda habitual heredada, seguro de vida o
-  donación dineraria para primera vivienda. En Galicia se incluyen las reducciones
+  donación dineraria para primera vivienda. También se incluye el prorrateo
+  del límite de la vivienda heredada y el cálculo sobre importes elegibles ya
+  determinados de empresas o participaciones y aportaciones a patrimonios
+  protegidos. En Galicia se incluyen las reducciones
   por parentesco y discapacidad en herencias y la elección de tarifa según
   parentesco y formalización en escritura pública de la donación ordinaria.
 
