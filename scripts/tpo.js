@@ -48,8 +48,30 @@ function setFieldAvailable(field, available) {
   field.closest("label").hidden = !available;
 }
 
+function canaryHousingBenefit(ordinary, kind, income, relatives, age) {
+  if (kind === "protegida") return { tipo: 0, articulo: "34" };
+  if (!kind || kind === "general") return ordinary;
+  if (kind === "violencia") return { ...ordinary, bonificacion: 2000, articulo: "35" };
+  const count = Number(relatives);
+  if (relatives === "" || !Number.isInteger(count) || count < 0 || count > 50) {
+    throw new Error("Introduce el número de familiares que incrementan el límite de renta.");
+  }
+  const limit = 46455 + (kind === "numerosa" ? 18200 : 6825) * count;
+  if (toCents(income) > BigInt(limit) * 100n) return ordinary;
+  if (kind === "joven") {
+    const years = Number(age);
+    if (age === "" || !Number.isInteger(years) || years < 0 || years > 130) {
+      throw new Error("Introduce la edad del adquirente al devengo en años cumplidos.");
+    }
+    return years <= 40 ? { ...ordinary, bonificacion: 2000, articulo: "35" } : ordinary;
+  }
+  const article = { numerosa: "32", discapacidad: "33", monoparental: "33 bis" }[kind];
+  return article ? { tipo: 100, articulo: article } : ordinary;
+}
+
 function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles",
-  young = false, displacement, olderVehicle, historicVehicle, taxBase }) {
+  young = false, displacement, olderVehicle, historicVehicle, taxBase, optionPrice, transferBase,
+  canaryKind, canaryIncome, canaryRelatives, canaryAge }) {
   const extraOperation = data.otras_operaciones?.[operation];
   if (extraOperation) {
     const rule = extraOperation.rules.find(item => (!item.territorio || item.territorio === territory)
@@ -58,7 +80,15 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
       throw new Error("La operación, el territorio o la fecha seleccionados quedan fuera de la cobertura verificada.");
     }
     if (rule.exento) return { rule, quota: 0n, exempt: true };
-    const base = toCents(taxBase);
+    if (operation === "opcion-inmueble" && habitual && !transferBase) {
+      throw new Error("Introduce la base imponible de la futura compraventa para comprobar el tipo reducido.");
+    }
+    const option = operation === "opcion-inmueble" && transferBase;
+    const transfer = option ? toCents(transferBase) : null;
+    if (option && transfer === 0n) throw new Error("La base imponible de la compraventa debe ser superior a cero.");
+    const premium = option ? toCents(optionPrice || "0") : 0n;
+    const minimum = option ? rateQuota(transfer, 500) : 0n;
+    const base = option ? (premium > minimum ? premium : minimum) : toCents(taxBase);
     if (base === 0n) throw new Error("Introduce una base liquidable superior a cero.");
     if (rule.cuotas_por_base) {
       const bracket = rule.cuotas_por_base.find(([ceiling]) => base <= BigInt(ceiling));
@@ -68,7 +98,14 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
       const quota = (fractions * BigInt(rule.cuota_fraccion_milesimas_centimo) + 500n) / 1000n;
       return { rule, base, quota };
     }
-    return { rule, base, rate: rule.tipo, quota: rateQuota(base, rule.tipo) };
+    const ordinary = habitual ? rule.habitual : null;
+    const benefit = ordinary && operation === "subasta-inmueble" && ["joven", "violencia"].includes(canaryKind)
+      ? canaryHousingBenefit(ordinary, canaryKind, canaryIncome, canaryRelatives, canaryAge) : ordinary;
+    const reduced = benefit && (transfer ?? base) <= BigInt(benefit.limite_euros) * 100n;
+    const rate = reduced ? benefit.tipo : rule.tipo;
+    const gross = rateQuota(base, rate);
+    const bonus = reduced && benefit.bonificacion ? rateQuota(gross, benefit.bonificacion) : 0n;
+    return { rule, base, rate, benefit, bonus, quota: gross - bonus };
   }
   const rule = data.reglas.find(item => item.territorio === territory
     && (item.operacion ?? "inmuebles") === operation
@@ -91,12 +128,15 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
       : null;
     if (bracket) return { rule, base, quota: BigInt(bracket[1]), fixedQuota: true };
   }
-  const benefit = young ? rule.joven : habitual ? rule.habitual : null;
+  let benefit = young ? rule.joven : habitual ? rule.habitual : null;
+  if (territory === "canarias" && benefit) {
+    benefit = canaryHousingBenefit(benefit, canaryKind, canaryIncome, canaryRelatives, canaryAge);
+  }
   if ((young || habitual) && !benefit) {
     throw new Error("Este supuesto de vivienda habitual no está disponible para el territorio y la fecha indicados.");
   }
   if (rule.tramos) return { rule, base, quota: applyScale(base, rule.tramos) };
-  const qualifies = benefit && base <= BigInt(benefit.limite_euros) * 100n;
+  const qualifies = benefit && (benefit.limite_euros === undefined || base <= BigInt(benefit.limite_euros) * 100n);
   const bracket = rule.tipo_segun_valor?.find(([ceiling]) => ceiling === null || base <= BigInt(ceiling));
   const rate = qualifies && benefit.tipo !== undefined ? benefit.tipo : bracket?.[1] ?? rule.general;
   const gross = rateQuota(base, rate);
@@ -113,6 +153,7 @@ if (typeof document !== "undefined") {
   const scenario = form.elements.scenario;
   const amounts = [form.elements.price, form.elements.declared, form.elements.valuation];
   const taxBase = form.elements.taxBase;
+  const { transferBase, optionPrice, canaryReduced, canaryKind, canaryIncome, canaryRelatives, canaryAge } = form.elements;
   const valuationLabel = document.querySelector("#valuation-label");
   const percent = new Intl.NumberFormat("es-ES", { style: "percent", maximumFractionDigits: 2 });
   const money = cents => `${formatCents(cents)}\u00a0€`;
@@ -162,7 +203,7 @@ if (typeof document !== "undefined") {
     habitualOption.disabled = !["canarias", "andalucia", "madrid"].includes(territory.value);
     habitualOption.textContent = {
       andalucia: "Andalucía · Vivienda habitual, supuesto general del 6 %",
-      canarias: "Canarias · Vivienda habitual sin otra vivienda",
+      canarias: "Canarias · Vivienda habitual",
       madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
     }[territory.value] ?? "Vivienda habitual";
     scenario.options[0].disabled = !regionalRules.some(rule => !rule.operacion || rule.operacion === "inmuebles");
@@ -178,12 +219,40 @@ if (typeof document !== "undefined") {
     const purchase = !extraOperation;
     const vehicle = scenario.value === "turismos";
     const isMovable = scenario.value === "muebles" || vehicle;
+    const optionPurchase = scenario.value === "opcion-inmueble";
+    const auction = scenario.value === "subasta-inmueble";
+    const canaryPurchase = territory.value === "canarias" && scenario.value === "habitual";
+    const housingFields = document.querySelector("#canary-housing-fields");
+    const showHousing = canaryPurchase || optionPurchase || auction;
+    housingFields.hidden = !showHousing;
+    housingFields.disabled = !showHousing;
+    setFieldAvailable(canaryReduced, optionPurchase || auction);
+    setFieldAvailable(canaryKind, canaryPurchase || (auction && canaryReduced.checked));
+    for (const entry of canaryKind.options) {
+      entry.disabled = !canaryPurchase && !["general", "joven", "violencia"].includes(entry.value);
+    }
+    if (canaryKind.selectedOptions[0]?.disabled) canaryKind.value = "general";
+    const special = canaryKind.disabled ? "general" : canaryKind.value;
+    const incomeRequired = ["joven", "numerosa", "monoparental", "discapacidad"].includes(special);
+    setFieldAvailable(canaryIncome, incomeRequired);
+    setFieldAvailable(canaryRelatives, incomeRequired);
+    setFieldAvailable(canaryAge, special === "joven");
+    document.querySelector("#canary-income-label").textContent = {
+      joven: "Suma de bases imponibles general y del ahorro de los compradores del año anterior",
+      numerosa: "Suma de bases imponibles generales de la familia numerosa del año anterior",
+      monoparental: "Suma de bases imponibles generales de la familia monoparental del año anterior",
+      discapacidad: "Suma de bases imponibles generales de los compradores del año anterior"
+    }[special] ?? "Importe del IRPF del año anterior";
+    document.querySelector("#canary-relatives-label").textContent = special === "numerosa"
+      ? "Hijos que exceden del mínimo legal para ser familia numerosa" : "Otras personas que generan derecho al mínimo familiar";
     form.elements.valuationKind.disabled = !purchase || isMovable;
     for (const field of amounts) setFieldAvailable(field, purchase);
-    setFieldAvailable(taxBase, Boolean(extraRules?.some(rule => !rule.exento)));
+    setFieldAvailable(taxBase, !optionPurchase && Boolean(extraRules?.some(rule => !rule.exento)));
+    document.querySelector("#tpo-tax-base-label").textContent = auction ? "Base imponible íntegra de la adjudicación" : "Base liquidable en euros";
+    setFieldAvailable(transferBase, optionPurchase);
+    setFieldAvailable(optionPrice, optionPurchase);
     document.querySelector("#vehicle-fields").hidden = !vehicle;
     document.querySelector("#vehicle-fields").disabled = !vehicle;
-    document.querySelector("#habitual-note").hidden = !purchase || territory.value !== "canarias" || isMovable;
     document.querySelector("#andalucia-note").hidden = !purchase || territory.value !== "andalucia";
     document.querySelector("#madrid-note").hidden = territory.value !== "madrid" || !["general", "habitual"].includes(scenario.value);
     document.querySelector("#madrid-movable-note").hidden = territory.value !== "madrid" || scenario.value !== "muebles";
@@ -208,23 +277,26 @@ if (typeof document !== "undefined") {
 
   form.addEventListener("input", event => {
     output.replaceChildren();
-    if ([territory, scenario, form.elements.valuationKind].includes(event.target)) refresh();
+    if ([territory, scenario, form.elements.valuationKind, canaryReduced, canaryKind].includes(event.target)) refresh();
   });
   form.addEventListener("submit", event => {
     event.preventDefault();
     output.replaceChildren();
     try {
-      [...amounts, taxBase].filter(field => !field.disabled).forEach(finishAmount);
+      [...amounts, taxBase, transferBase, optionPrice, canaryIncome].filter(field => !field.disabled).forEach(finishAmount);
       const date = form.elements.devengo.value;
       const isMovable = ["muebles", "turismos"].includes(scenario.value);
       const extraOperation = data.otras_operaciones[scenario.value];
       const result = calculateTpo(data, {
         territory: territory.value, date,
         price: form.elements.price.value.trim(), declared: form.elements.declared.value.trim(),
-        valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual",
+        valuation: form.elements.valuation.value.trim(), habitual: scenario.value === "habitual" || (!canaryReduced.disabled && canaryReduced.checked),
         young: scenario.value === "joven",
         operation: isMovable || extraOperation ? scenario.value : "inmuebles",
         taxBase: taxBase.value.trim(),
+        transferBase: transferBase.disabled ? "" : transferBase.value.trim(), optionPrice: optionPrice.value.trim(),
+        canaryKind: canaryKind.disabled ? "general" : canaryKind.value,
+        canaryIncome: canaryIncome.value.trim(), canaryRelatives: canaryRelatives.value, canaryAge: canaryAge.value,
         displacement: form.elements.displacement.value,
         olderVehicle: form.elements.olderVehicle.checked,
         historicVehicle: form.elements.historicVehicle.checked
@@ -251,7 +323,10 @@ if (typeof document !== "undefined") {
       output.append(summary, calculation);
       if (result.benefit) {
         const limit = document.createElement("p");
-        limit.textContent = `Límite de valor del beneficio: ${money(BigInt(result.benefit.limite_euros) * 100n)}.`;
+        if (result.benefit.limite_euros !== undefined) {
+          limit.textContent = `Límite de valor del beneficio: ${money(BigInt(result.benefit.limite_euros) * 100n)}.`;
+        }
+        if (result.benefit.articulo) limit.textContent += ` Artículo ${result.benefit.articulo} del Decreto Legislativo 1/2009.`;
         if (result.benefit.bonificacion) {
           limit.textContent += ` Bonificación aplicada: ${money(result.bonus)}.`;
         }
@@ -264,7 +339,11 @@ if (typeof document !== "undefined") {
       }
       const sources = document.createElement("ul");
       const baseSources = extraOperation ? [] : isMovable ? data.fuentes_muebles : data.fuentes_comunes;
-      for (const source of [...result.rule.fuentes, ...baseSources]) {
+      const benefitSources = result.benefit?.articulo ? [{
+        nombre: `Decreto Legislativo 1/2009, artículo ${result.benefit.articulo}`,
+        url: `https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#${result.benefit.articulo === "33 bis" ? "a3-2" : `a${result.benefit.articulo}`}`
+      }] : [];
+      for (const source of [...result.rule.fuentes, ...benefitSources, ...baseSources]) {
         const item = document.createElement("li");
         const link = document.createElement("a");
         link.href = source.url;

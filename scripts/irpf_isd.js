@@ -11,19 +11,46 @@ function calculateIrpfSavings(data, { year, savingsBase, stateSavingsMinimum, re
 }
 
 function calculateIrpfDifferential({ state, regional, stateDeductions, regionalDeductions,
-  internationalDeduction, withholding, instalments, workDeduction = 0n }) {
+  internationalDeduction, withholding, instalments, workDeduction = 0n, regionalAutomatic = 0n }) {
   const stateDed = toCents(stateDeductions || "0");
   const regionalDed = toCents(regionalDeductions || "0");
   if (stateDed > state || regionalDed > regional) {
     throw new Error("Comprueba las deducciones. No pueden superar la cuota íntegra de su tramo.");
   }
-  const net = state - stateDed + regional - regionalDed;
+  const regionalAvailable = regional - regionalDed;
+  const appliedRegional = regionalAutomatic < regionalAvailable ? regionalAutomatic : regionalAvailable;
+  const net = state - stateDed + regionalAvailable - appliedRegional;
   const international = toCents(internationalDeduction || "0");
   if (international > net) throw new Error("La deducción por doble imposición supera la cuota líquida.");
   const available = net - international;
   const appliedWorkDeduction = workDeduction < available ? workDeduction : available;
   const payments = toCents(withholding || "0") + toCents(instalments || "0");
-  return { net, payments, appliedWorkDeduction, differential: available - appliedWorkDeduction - payments };
+  return { net, payments, appliedWorkDeduction, appliedRegional, differential: available - appliedWorkDeduction - payments };
+}
+
+function calculateCanaryIrpfDeductions({ year, territory, canaryTaxBase, canaryDeductionAge, canaryDegree,
+  canaryMedicalCosts, canaryRentPaid }) {
+  if (territory !== "canarias" || !["2025", "2026"].includes(year)) {
+    throw new Error("Estas deducciones se calculan para Canarias en los ejercicios 2025 y 2026.");
+  }
+  const taxable = toCents(canaryTaxBase);
+  const age = Number(canaryDeductionAge);
+  const degree = Number(canaryDegree);
+  if (!canaryDeductionAge || !Number.isInteger(age) || age < 0 || age > 130
+      || canaryDegree === "" || !Number.isInteger(degree) || degree < 0 || degree > 100) {
+    throw new Error("Introduce la edad y el grado de discapacidad reconocido al devengo.");
+  }
+  const eligibleIncome = taxable <= 4645500n;
+  const personal = eligibleIncome ? (age > 65 ? 16000n : 0n) + (degree >= 33 ? 40000n : 0n) : 0n;
+  const medicalCost = toCents(canaryMedicalCosts || "0");
+  const medicalLimit = eligibleIncome ? (age > 65 || degree >= 65 ? 60000n : 50000n) : 15000n;
+  const medicalPotential = rateQuota(medicalCost, 1200);
+  const medical = medicalPotential < medicalLimit ? medicalPotential : medicalLimit;
+  const rentPaid = toCents(canaryRentPaid || "0");
+  const rentLimit = age < 40 || age >= 75 ? 76000n : 74000n;
+  const rentPotential = eligibleIncome && rentPaid * 10n > taxable ? rateQuota(rentPaid, 2400) : 0n;
+  const rent = rentPotential < rentLimit ? rentPotential : rentLimit;
+  return { personal, medical, rent, total: personal + medical + rent };
 }
 
 function calculateEmploymentIncome({ year, workGross, workContributions }) {
@@ -91,8 +118,9 @@ function calculateMaternity({ maternityMonths, maternityIncrease, maternityAdvan
   return { gross, advance, difference: gross - advance };
 }
 
-function calculateIsdReductions({ operation, group, relation, age, disability, grossBase,
-  otherReductions, housingDonation, publicDocument, inheritedHome, totalHome, lifeInsurance }) {
+function calculateIsdReductions({ operation, group, relation, age, disability, grossBase, date,
+  otherReductions, housingDonation, publicDocument, inheritedHome, totalHome, lifeInsurance,
+  businessBase, businessSecondary, protectedContribution }) {
   const base = toCents(grossBase);
   const other = toCents(otherReductions || "0");
   const years = Number(age);
@@ -101,6 +129,9 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
   let housing = 0n;
   let homeInheritance = 0n;
   let insurance = 0n;
+  let business = 0n;
+  let protectedAssets = 0n;
+  const businessAmount = toCents(businessBase || "0");
   if (operation === "herencia") {
     const degree = Number(disability);
     if (!age || !Number.isInteger(years) || years < 0 || years > 130
@@ -128,10 +159,11 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
       const total = toCents(totalHome || "0");
       const eligibleHome = group === "I" || (group === "II" && relation !== "ascendant")
         || (group === "III" && years > 65);
-      if (!eligibleHome || homePart > total || total > 20000000n || homePart > base) {
-        throw new Error("Comprueba el parentesco, el valor individual incluido en la base y el valor conjunto de la vivienda, hasta 200.000 € en este caso.");
+      if (!eligibleHome || homePart > total || homePart > base) {
+        throw new Error("Comprueba el parentesco y que el valor individual no supere el valor conjunto de la vivienda ni tu base imponible.");
       }
-      homeInheritance = rateQuota(homePart, 9900);
+      const cappedTotal = total > 20000000n ? 20000000n : total;
+      homeInheritance = (homePart * cappedTotal * 9900n + total * 5000n) / (total * 10000n);
     }
     const insuranceAmount = toCents(lifeInsurance || "0");
     if (insuranceAmount > 0n) {
@@ -140,17 +172,37 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
       }
       insurance = insuranceAmount > 2315000n ? 2315000n : insuranceAmount;
     }
-  } else if (housingDonation) {
-    if (!age || !Number.isInteger(years) || years < 0 || years >= 35
-        || !["I","II"].includes(group) || !publicDocument || base > 2404000n) {
-      throw new Error("Este supuesto exige un descendiente o adoptado menor de 35 años, escritura pública y una donación dineraria de hasta 24.040 €.");
+    if (businessAmount > 0n) {
+      const firstGroup = group === "I" || (group === "II" && ["spouse", "child", "descendant"].includes(relation));
+      const secondaryGroup = (group === "III" || (group === "II" && relation === "ascendant")) && businessSecondary;
+      if (!date || date < "2024-01-01" || (!firstGroup && !secondaryGroup)
+          || homePart + insuranceAmount + businessAmount > base) {
+        throw new Error("Revisa el parentesco, la fecha y el valor empresarial elegible incluido en la base. Cada bien solo se incluye una vez.");
+      }
+      business = rateQuota(businessAmount, firstGroup ? 9900 : 9500);
     }
-    housing = rateQuota(base, 8500);
+  } else {
+    const contribution = toCents(protectedContribution || "0");
+    if (housingDonation) {
+      const degree = Number(disability ?? "0");
+      if (!age || !Number.isInteger(years) || years < 0 || years >= 35 || !Number.isInteger(degree)
+          || degree < 0 || degree > 100 || !["I","II"].includes(group) || !publicDocument
+          || businessAmount > 0n || contribution > 0n) {
+        throw new Error("La simulación de primera vivienda exige una donación dineraria única a un descendiente o adoptado menor de 35 años formalizada en escritura pública.");
+      }
+      const [cap, rate] = degree >= 65 ? [2644400n, 9500] : degree >= 33 ? [2524200n, 9000] : [2404000n, 8500];
+      housing = rateQuota(base < cap ? base : cap, rate);
+    }
+    if (businessAmount + contribution > base || (businessAmount > 0n && (!publicDocument || !["I", "II"].includes(group)))) {
+      throw new Error("Comprueba la escritura, el parentesco y los valores elegibles incluidos en la base imponible.");
+    }
+    business = rateQuota(businessAmount, 9500);
+    protectedAssets = rateQuota(contribution, 9500);
   }
 
-  const deductions = kinship + personal + housing + homeInheritance + insurance + other;
+  const deductions = kinship + personal + housing + homeInheritance + insurance + business + protectedAssets + other;
   const liquid = deductions >= base ? 0n : base - deductions;
-  return { kinship, personal, housing, homeInheritance, insurance, other, liquid };
+  return { kinship, personal, housing, homeInheritance, insurance, other, business, protectedAssets, liquid };
 }
 
 const isdCoverageStart = { canarias: "2023-09-06", madrid: "2025-01-01", andalucia: "2025-01-01",
@@ -358,15 +410,17 @@ if (typeof document !== "undefined") {
       ? "Anualidades por alimentos · Base general gravada por separado según los arts. 64 y 75 | "
       : "Anualidades por alimentos · Se aplica la escala ordinaria porque el importe alcanza o supera la base liquidable general | ";
     const result = `${income}${minimum}${annualities}Base general · Estatal ${euros(general.state)} · Autonómica ${euros(general.regional)} | Ahorro · Estatal ${euros(savings.state)} · Autonómica ${euros(savings.regional)} | Cuota íntegra total ${euros(total)}`;
-    if (!fields.has("estimateDifferential") && !fields.has("estimateMaternity")) return result;
-    const { net, payments, differential, appliedWorkDeduction } = calculateIrpfDifferential({
+    const canaryDeductions = fields.has("useCanaryDeductions") ? calculateCanaryIrpfDeductions(inputs) : null;
+    if (!fields.has("estimateDifferential") && !fields.has("estimateMaternity") && !canaryDeductions) return result;
+    const { net, payments, differential, appliedWorkDeduction, appliedRegional } = calculateIrpfDifferential({
       ...inputs, state: general.state + savings.state, regional: general.regional + savings.regional,
-      workDeduction: employment?.deduction ?? 0n
+      workDeduction: employment?.deduction ?? 0n, regionalAutomatic: canaryDeductions?.total ?? 0n
     });
     const balance = differential === 0n ? "Sin diferencia" : differential < 0n
       ? `A devolver ${euros(-differential)}` : `A ingresar ${euros(differential)}`;
     const workEstimate = appliedWorkDeduction ? ` · Deducción por trabajo ${euros(appliedWorkDeduction)}` : "";
-    const estimate = `${result} | Cuota líquida ${euros(net)}${workEstimate} · Pagos a cuenta ${euros(payments)} · Cuota diferencial estimada: ${balance}`;
+    const canaryDetail = canaryDeductions ? ` | Deducciones canarias · Edad y discapacidad ${euros(canaryDeductions.personal)} · Gastos sanitarios ${euros(canaryDeductions.medical)} · Alquiler ${euros(canaryDeductions.rent)} · Total aplicado ${euros(appliedRegional)}` : "";
+    const estimate = `${result}${canaryDetail} | Cuota líquida ${euros(net)}${workEstimate} · Pagos a cuenta ${euros(payments)} · Cuota diferencial estimada: ${balance}`;
     if (!fields.has("estimateMaternity")) return estimate;
     const { gross, advance, difference } = calculateMaternity({
       ...inputs, maternityIncrease: fields.has("maternityIncrease")
@@ -425,10 +479,17 @@ if (typeof document !== "undefined") {
     }
     document.getElementById("irpf-minimum-note").hidden = !automatic;
     setFieldAvailable(irpf.elements.annualities, irpf.elements.useAnnualities.checked);
+    const canary = irpf.elements.territory.value === "canarias" && ["2025", "2026"].includes(irpf.elements.year.value);
+    const canaryToggle = irpf.elements.useCanaryDeductions;
+    const canaryFields = irpf.querySelector("#canary-deduction-fields");
+    irpf.querySelector("#canary-irpf-deductions").hidden = !canary;
+    canaryToggle.disabled = !canary;
+    canaryFields.hidden = !canary || !canaryToggle.checked;
+    canaryFields.disabled = canaryFields.hidden;
   }
   irpf.elements.minimumMode.addEventListener("change", updateIrpfFields);
   irpf.elements.incomeMode.addEventListener("change", updateIrpfFields);
-  for (const name of ["rentalContractDate", "rentalQualifies", "rentalScenario", "useAnnualities"]) {
+  for (const name of ["territory", "year", "rentalContractDate", "rentalQualifies", "rentalScenario", "useAnnualities", "useCanaryDeductions"]) {
     irpf.elements[name].addEventListener("change", updateIrpfFields);
   }
   updateIrpfFields();
@@ -440,6 +501,7 @@ if (typeof document !== "undefined") {
         ...Object.fromEntries(fields),
         operation: form.dataset.operation,
         publicDocument: fields.has("publicDocument"),
+        businessSecondary: fields.has("businessSecondary"),
         previousBonus: fields.has("previousBonus"),
         housingDonation: fields.has("housingDonation"),
         consanguineous: fields.has("consanguineous"),
@@ -458,8 +520,9 @@ if (typeof document !== "undefined") {
       const detail = fromBase
         ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
         : "";
+      const assetReductions = `${reductions?.business ? ` · Empresa o participaciones ${euros(reductions.business)}` : ""}${reductions?.protectedAssets ? ` · Patrimonio protegido ${euros(reductions.protectedAssets)}` : ""}`;
       const breakdown = reductions
-        ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Vivienda heredada ${euros(reductions.homeInheritance)} · Seguro de vida ${euros(reductions.insurance)} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
+        ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Vivienda heredada ${euros(reductions.homeInheritance)} · Seguro de vida ${euros(reductions.insurance)}${assetReductions} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
         : "";
       return `${breakdown}${detail}${label} · ${benefit} aplicada ${euros(bonus)} · Cuota restante ${euros(after)}`;
     });
@@ -477,6 +540,7 @@ if (typeof document !== "undefined") {
       grossOption.disabled = !(canarias || (galicia && inheritance));
       if (grossOption.disabled && mode.value === "gross") mode.value = "base";
       const gross = mode.value === "gross";
+      const showBusiness = canarias && gross && (inheritance ? date.value >= "2024-01-01" : !housingDonation.checked);
       date.min = isdCoverageStart[territory.value];
       const panel = form.closest("section");
       for (const note of panel.querySelectorAll("[data-note]")) {
@@ -491,18 +555,24 @@ if (typeof document !== "undefined") {
       form.querySelector("[data-public-document-label]").textContent = galicia
         ? "La donación se formalizó en escritura pública."
         : "La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.";
+      form.querySelector("[data-business-note]").textContent = inheritance
+        ? "Introduce el valor neto de la empresa o la parte de las participaciones no cotizadas que corresponde a activos afectos, si cumple los artículos 22 o 22 bis. Incluye solo el importe que ya figura en la base imponible y cuya elegibilidad has comprobado."
+        : "Introduce el valor neto empresarial o la parte elegible de las participaciones no cotizadas si eres cónyuge, descendiente o adoptado y cumples los requisitos de escritura, afectación o dirección y mantenimiento de los artículos 26 o 26 bis.";
       const availability = {
         liquidBase: mode.value === "base",
         assets: mode.value !== "quota" && !andalucia,
         quota: mode.value === "quota",
         grossBase: gross,
         age: gross && (galicia ? group.value === "I" : inheritance || housingDonation.checked),
-        disability: gross && inheritance,
+        disability: gross && (inheritance || (canarias && housingDonation.checked)),
         relation: canarias && gross && inheritance && group.value === "II",
         otherReductions: gross,
         inheritedHome: canarias && gross && inheritance,
         totalHome: canarias && gross && inheritance,
         lifeInsurance: canarias && gross && inheritance,
+        businessBase: showBusiness,
+        businessSecondary: showBusiness && inheritance && (group.value === "III" || (group.value === "II" && isd.elements.relation.value === "ascendant")),
+        protectedContribution: canarias && gross && !inheritance && !housingDonation.checked,
         housingDonation: gross && !inheritance,
         previousBonus: canarias && !inheritance,
         publicDocument: !inheritance,
@@ -516,7 +586,7 @@ if (typeof document !== "undefined") {
         setFieldAvailable(isd.elements[name], enabled);
       }
     }
-    for (const name of ["mode", "group", "housingDonation", "territory", "date"]) {
+    for (const name of ["mode", "group", "housingDonation", "territory", "date", "relation"]) {
       isd.elements[name].addEventListener("change", updateIsdMode);
     }
     updateIsdMode();

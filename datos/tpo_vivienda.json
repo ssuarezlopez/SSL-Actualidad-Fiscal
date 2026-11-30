@@ -33,12 +33,30 @@
       ]
     },
     "subasta-inmueble": {
-      "label": "Adjudicación de inmueble en subasta · Tipo general",
+      "label": "Adjudicación de inmueble en subasta",
       "connection": "Comunidad donde radica el inmueble",
-      "note": "Subasta judicial, administrativa o notarial sujeta a TPO en Canarias. Introduce la base liquidable ya determinada. Consulta si procede el tipo reducido para vivienda habitual.",
+      "note": "Subasta judicial, administrativa o notarial sujeta a TPO en Canarias. Introduce la base imponible íntegra de la adjudicación.",
       "rules": [
-        {"territorio": "canarias", "desde": "2025-01-01", "hasta": "2026-11-29", "tipo": 700,
-          "fuentes": [{"nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.f", "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"}]}
+        {
+          "territorio": "canarias",
+          "desde": "2025-01-01",
+          "hasta": "2026-11-29",
+          "tipo": 700,
+          "habitual": {
+            "tipo": 500,
+            "limite_euros": 200000
+          },
+          "fuentes": [
+            {
+              "nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.f",
+              "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31"
+            },
+            {
+              "nombre": "Ley canaria 9/2025, disposición final undécima, con efectos desde el 01/01/2025",
+              "url": "https://www.gobiernodecanarias.org/boc/2025/256/4414.html"
+            }
+          ]
+        }
       ]
     },
     "prestamo": {
@@ -172,14 +190,19 @@
       ]
     },
     "opcion-inmueble": {
-      "label": "Opción de compra sobre un inmueble · Tipo general",
+      "label": "Constitución de opción de compra de inmueble",
       "connection": "Comunidad donde radica el inmueble",
-      "note": "Supuesto canario al tipo general. La base de la opción es el mayor importe entre su precio pactado y el 5 % de la base de la compraventa. Consulta si procede el tipo del 0 % para vivienda habitual.",
+      "note": "La base de la opción es el mayor importe entre su prima pactada y el 5 % de la base imponible de la futura compraventa.",
       "rules": [
         {
+          "territorio": "canarias",
           "desde": "2025-01-01",
           "hasta": "2026-11-29",
           "tipo": 100,
+          "habitual": {
+            "tipo": 0,
+            "limite_euros": 200000
+          },
           "fuentes": [
             {
               "nombre": "Canarias · Decreto Legislativo 1/2009, art. 31.1.c",
@@ -188,9 +211,12 @@
             {
               "nombre": "Texto refundido del ITPAJD, art. 14.2",
               "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1993-25359#a14"
+            },
+            {
+              "nombre": "Ley canaria 9/2025, disposición final undécima, con efectos desde el 01/01/2025",
+              "url": "https://www.gobiernodecanarias.org/boc/2025/256/4414.html"
             }
-          ],
-          "territorio": "canarias"
+          ]
         }
       ]
     }
@@ -328,22 +354,6 @@
     {
       "territorio": "canarias",
       "desde": "2025-01-01",
-      "hasta": "2025-12-31",
-      "general": 650,
-      "habitual": {
-        "tipo": 500,
-        "limite_euros": 150000
-      },
-      "fuentes": [
-        {
-          "nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable en 2025",
-          "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20250204&tn=1#a31"
-        }
-      ]
-    },
-    {
-      "territorio": "canarias",
-      "desde": "2026-01-01",
       "hasta": "2026-11-29",
       "general": 650,
       "habitual": {
@@ -352,7 +362,7 @@
       },
       "fuentes": [
         {
-          "nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2026",
+          "nombre": "Art. 31.1.a) del Decreto Legislativo 1/2009. Redacción aplicable desde 2025",
           "url": "https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008&p=20251229&tn=1#a31"
         },
         {

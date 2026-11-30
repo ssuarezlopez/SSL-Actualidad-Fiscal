@@ -96,7 +96,7 @@ summary {cursor: pointer; font-weight: 600}
         <label>Supuesto
           <select name="scenario">
             <option value="general">Vivienda usada · Tipo general antes de beneficios</option>
-            <option value="habitual">Canarias · Vivienda habitual sin otra vivienda</option>
+            <option value="habitual">Canarias · Vivienda habitual</option>
             <option value="muebles">Compraventa de bienes muebles entre particulares</option>
             <option value="joven">Andalucía · Vivienda habitual de comprador menor de 35 años</option>
             <option value="turismos">Compraventa de un turismo usado de combustión</option>
@@ -118,10 +118,33 @@ summary {cursor: pointer; font-weight: 600}
         <label><span id="valuation-label">Valor de referencia catastral en la fecha de devengo</span>
           <input name="valuation" inputmode="decimal" placeholder="Ej. 180.000,00" required>
         </label>
-        <label hidden>Base liquidable en euros
+        <label hidden><span id="tpo-tax-base-label">Base liquidable en euros</span>
           <input name="taxBase" inputmode="decimal" placeholder="Ej. 10.000,00" required disabled>
         </label>
+        <label hidden>Base imponible íntegra de la futura compraventa <input name="transferBase" inputmode="decimal" required disabled></label>
+        <label hidden>Prima acordada por la opción <input name="optionPrice" inputmode="decimal" placeholder="0,00" disabled></label>
       </div>
+      <fieldset id="canary-housing-fields" hidden disabled>
+        <legend>Beneficios canarios para vivienda habitual</legend>
+        <label class="check" hidden><input type="checkbox" name="canaryReduced" disabled> La vivienda será habitual y se cumplen las condiciones del artículo 31.</label>
+        <label hidden>Beneficio adicional o tipo especial
+          <select name="canaryKind" disabled>
+            <option value="general">Vivienda habitual · Supuesto general</option>
+            <option value="joven">Primera vivienda habitual · Adquirente de hasta 40 años</option>
+            <option value="violencia">Primera vivienda habitual · Víctima de violencia de género</option>
+            <option value="numerosa">Familia numerosa</option>
+            <option value="monoparental">Familia monoparental</option>
+            <option value="discapacidad">Adquirente o familiar con derecho al mínimo y discapacidad de al menos el 65 %</option>
+            <option value="protegida">Primera vivienda habitual de protección pública o privada</option>
+          </select>
+        </label>
+        <div class="form-grid">
+          <label hidden>Edad del adquirente al devengo <input name="canaryAge" type="number" min="0" max="130" step="1" required disabled></label>
+          <label hidden><span id="canary-income-label">Importe del IRPF del año anterior</span> <input name="canaryIncome" inputmode="decimal" required disabled></label>
+          <label hidden><span id="canary-relatives-label">Personas que incrementan el límite</span> <input name="canaryRelatives" type="number" min="0" max="50" step="1" value="0" required disabled></label>
+        </div>
+        <p class="metadata">Para los tipos del artículo 31 y los supuestos de familia o discapacidad, el comprador carece de otra vivienda en propiedad, nuda propiedad o usufructo, o la transmite en escritura pública en los dos años posteriores al devengo aplicable. Para la bonificación del artículo 35 el adquirente nunca ha sido titular de otro inmueble. En el supuesto de violencia de género se exige orden de protección en vigor o sentencia firme. Selecciona únicamente un supuesto cuyos requisitos puedas acreditar. <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008#a31">Decreto Legislativo 1/2009 · Arts. 31 a 35 y 38</a></p>
+      </fieldset>
       <fieldset id="vehicle-fields" hidden disabled>
         <legend>Turismo usado en Canarias</legend>
         <div class="form-grid">
@@ -131,7 +154,6 @@ summary {cursor: pointer; font-weight: 600}
         <label class="check"><input type="checkbox" name="historicVehicle"> El turismo tiene la consideración legal de vehículo histórico.</label>
         <p class="metadata">Introduce el valor de mercado o la valoración que hayas obtenido con las tablas oficiales del ejercicio. <a href="https://www.boe.es/eli/es/o/2024/12/26/hac1484">Tablas de 2025</a> · <a href="https://www.boe.es/eli/es/o/2025/12/17/hac1501">Tablas de 2026</a></p>
       </fieldset>
-      <p class="metadata" id="habitual-note">Para el supuesto canario de vivienda habitual, el comprador debe ser una persona física que destine el inmueble a su vivienda habitual y que en la fecha de devengo carezca de otra vivienda en propiedad, nuda propiedad o usufructo.</p>
       <p class="metadata" id="andalucia-note" hidden>El supuesto de vivienda habitual aplica el 6 % si el valor no supera 150.000 €. El 3,5 % exige ser menor de 35 años en el devengo y destinar el inmueble a vivienda habitual.</p>
       <p class="metadata" id="madrid-note" hidden>La bonificación general del 10 % exige comprador persona física, vivienda habitual y valor de hasta 250.000 €. Este supuesto excluye el tipo de familias numerosas y la bonificación del 100 % para jóvenes en determinados municipios.</p>
       <p class="metadata" id="madrid-movable-note" hidden>En Madrid se aplica el 4 % y, si el valor de mercado es inferior a 500 €, una bonificación del 100 % en la compra para uso particular de una persona física.</p>
@@ -211,12 +233,27 @@ summary {cursor: pointer; font-weight: 600}
         <p class="metadata">Introduce las deducciones ya calculadas, respetando su reparto y límites. Quedan fuera los incrementos por regularización. Para estimar también maternidad, activa su cálculo debajo.</p>
         <div class="form-grid">
           <label>Deducciones imputadas a la cuota estatal <input name="stateDeductions" inputmode="decimal" placeholder="0,00"></label>
-          <label>Deducciones imputadas a la cuota autonómica <input name="regionalDeductions" inputmode="decimal" placeholder="0,00"></label>
+          <label>Otras deducciones ya calculadas imputadas a la cuota autonómica <input name="regionalDeductions" inputmode="decimal" placeholder="0,00"></label>
           <label>Deducción por doble imposición internacional <input name="internationalDeduction" inputmode="decimal" placeholder="0,00"></label>
           <label>Retenciones e ingresos a cuenta <input name="withholding" inputmode="decimal" placeholder="0,00"></label>
           <label>Pagos fraccionados <input name="instalments" inputmode="decimal" placeholder="0,00"></label>
         </div>
         <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a79">Ley del IRPF · Artículo 79</a>
+      </details>
+      <details id="canary-irpf-deductions" hidden>
+        <summary>Deducciones autonómicas de Canarias</summary>
+        <label class="check"><input type="checkbox" name="useCanaryDeductions" disabled> Calcular deducciones en tributación individual por edad, discapacidad, gastos sanitarios y alquiler de la vivienda habitual.</label>
+        <fieldset id="canary-deduction-fields" hidden disabled>
+          <legend>Datos para las deducciones canarias</legend>
+          <div class="form-grid">
+            <label>Suma de bases imponibles general y del ahorro (casillas 0435 y 0460) <input name="canaryTaxBase" inputmode="decimal" required></label>
+            <label>Edad al devengo <input name="canaryDeductionAge" type="number" min="0" max="130" step="1" required></label>
+            <label>Discapacidad reconocida (%) <input name="canaryDegree" type="number" min="0" max="100" step="1" value="0" required></label>
+            <label>Gastos sanitarios fiscalmente elegibles <input name="canaryMedicalCosts" inputmode="decimal" placeholder="0,00"></label>
+            <label>Alquiler anual de vivienda habitual pagado como arrendatario, sin subvenciones <input name="canaryRentPaid" inputmode="decimal" placeholder="0,00"></label>
+          </div>
+          <p class="metadata">En gastos sanitarios, incluye los importes elegibles justificados con factura, como servicios médicos y gafas graduadas. Para el alquiler, confirma la residencia habitual durante más de un año y los datos exigidos del arrendador y del inmueble. Si hay ayudas al alquiler o tributas en conjunta, introduce la deducción ya calculada en el apartado anterior. <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008">Decreto Legislativo 1/2009 · Arts. 11, 15, 16 ter y 17</a></p>
+        </fieldset>
       </details>
       <details>
         <summary>Deducción por maternidad para un hijo</summary>
