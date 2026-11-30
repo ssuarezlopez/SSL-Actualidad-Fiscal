@@ -34,9 +34,11 @@ y no transmiten los datos introducidos.
   El modo de alquiler calcula el rendimiento de un solo inmueble como única
   renta general, el límite de financiación y reparaciones y la reducción por
   vivienda según la fecha del contrato y el supuesto acreditado.
-  Para Canarias calcula también, en tributación individual en 2025 y 2026,
-  las deducciones por edad o discapacidad, gastos sanitarios y alquiler
-  de vivienda habitual sin subvenciones.
+  Para Canarias calcula en 2025 y 2026 las deducciones por edad, discapacidad,
+  gastos sanitarios y alquiler de vivienda habitual sin subvenciones. En conjunta
+  parte de las bases liquidables y mínimos ya calculados de la unidad familiar.
+  El alquiler requiere revisión manual si el gasto agregado entre firmantes
+  supera el 10 % de la renta y alguna parte individual no supera ese umbral.
 - **TPO.** Incluye la compraventa ordinaria de vivienda usada al tipo general en las
   15 comunidades de régimen común, con tramos marginales o tipo sobre todo el
   importe según la comunidad. Conserva los supuestos de vivienda habitual ya
@@ -60,9 +62,12 @@ y no transmiten los datos introducidos.
   partir de la base imponible para calcular las reducciones cubiertas por
   parentesco, edad, discapacidad, vivienda habitual heredada, seguro de vida o
   donación dineraria para primera vivienda. También se incluye el prorrateo
-  del límite de la vivienda heredada y el cálculo sobre importes elegibles ya
-  determinados de empresas o participaciones y aportaciones a patrimonios
-  protegidos. En Galicia se incluyen las reducciones
+  del límite de la vivienda heredada y la reducción por aportaciones a
+  patrimonios protegidos. A partir de valores fiscales ya comprobados calcula
+  el valor neto de una empresa individual y la parte elegible de participaciones
+  no cotizadas de una entidad con patrimonio neto positivo. Las estructuras
+  con participadas admiten la introducción manual del valor elegible.
+  En Galicia se incluyen las reducciones
   por parentesco y discapacidad en herencias y la elección de tarifa según
   parentesco y formalización en escritura pública de la donación ordinaria.
 
