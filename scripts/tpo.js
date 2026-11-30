@@ -38,6 +38,11 @@ function rateQuota(base, rate) {
   return (base * BigInt(rate) + 5000n) / 10000n;
 }
 
+function applyScale(amount, scale) {
+  const [threshold, fixed, rate] = scale.findLast(([threshold]) => BigInt(threshold) <= amount);
+  return BigInt(fixed) + rateQuota(amount - BigInt(threshold), rate);
+}
+
 function calculateTpo(data, { territory, date, price, declared, valuation, habitual, operation = "inmuebles",
   young = false, displacement, olderVehicle, historicVehicle }) {
   const rule = data.reglas.find(item => item.territorio === territory
@@ -68,6 +73,7 @@ function calculateTpo(data, { territory, date, price, declared, valuation, habit
   if ((young || habitual) && !benefit) {
     throw new Error("Este supuesto de vivienda habitual no está disponible para el territorio y la fecha indicados.");
   }
+  if (rule.tramos) return { rule, base, quota: applyScale(base, rule.tramos) };
   const qualifies = benefit && base <= BigInt(benefit.limite_euros) * 100n;
   const rate = qualifies && benefit.tipo !== undefined ? benefit.tipo : rule.general;
   const gross = rateQuota(base, rate);
@@ -127,7 +133,6 @@ if (typeof document !== "undefined") {
   }
 
   function refresh() {
-    const movableOnly = territory.value === "catalunya";
     const habitualOption = scenario.options[1];
     habitualOption.disabled = !["canarias", "andalucia", "madrid"].includes(territory.value);
     habitualOption.textContent = {
@@ -135,11 +140,10 @@ if (typeof document !== "undefined") {
       canarias: "Canarias · Vivienda habitual sin otra vivienda",
       madrid: "Madrid · Vivienda habitual, bonificación general del 10 %"
     }[territory.value] ?? "Vivienda habitual";
-    scenario.options[0].disabled = movableOnly;
     scenario.options[2].disabled = !data.reglas.some(rule => rule.territorio === territory.value && rule.operacion === "muebles");
     scenario.options[3].disabled = territory.value !== "andalucia";
     scenario.options[4].disabled = !data.reglas.some(rule => rule.territorio === territory.value && rule.operacion === "turismos");
-    if (scenario.selectedOptions[0].disabled) scenario.value = movableOnly ? "muebles" : "general";
+    if (scenario.selectedOptions[0].disabled) scenario.value = "general";
     const vehicle = scenario.value === "turismos";
     const isMovable = scenario.value === "muebles" || vehicle;
     form.elements.valuationKind.disabled = isMovable;
@@ -149,6 +153,7 @@ if (typeof document !== "undefined") {
     document.querySelector("#andalucia-note").hidden = territory.value !== "andalucia";
     document.querySelector("#madrid-note").hidden = territory.value !== "madrid" || !["general", "habitual"].includes(scenario.value);
     document.querySelector("#madrid-movable-note").hidden = territory.value !== "madrid" || scenario.value !== "muebles";
+    document.querySelector("#catalunya-note").hidden = territory.value !== "catalunya" || isMovable;
     document.querySelector("#valuation-kind").hidden = isMovable;
     document.querySelector("#territory-label").textContent = isMovable
       ? "Comunidad de residencia habitual del comprador"
@@ -185,9 +190,13 @@ if (typeof document !== "undefined") {
       const calculation = document.createElement("p");
       const dateText = date.split("-").reverse().join("/");
       const basis = !isMovable && form.elements.valuationKind.value === "reference" ? "valor de referencia" : "valor de mercado";
-      const ruleDetail = result.fixedQuota
-        ? "Cuota fija según la antigüedad y cilindrada del turismo."
-        : `Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. La base es el mayor del precio, el valor declarado y el ${basis}.`;
+      const basisDetail = `La base es el mayor del precio, el valor declarado y el ${basis}.`;
+      let ruleDetail = "Cuota fija según la antigüedad y cilindrada del turismo.";
+      if (result.rule.tramos) {
+        ruleDetail = `Tarifa general progresiva TUB aplicada a ${money(result.base)}. ${basisDetail}`;
+      } else if (!result.fixedQuota) {
+        ruleDetail = `Base de ${money(result.base)} × ${percent.format(result.rate / 10000)}. ${basisDetail}`;
+      }
       calculation.textContent = `${data.territorios[territory.value]} · Devengo ${dateText}. ${ruleDetail}`;
       output.append(summary, calculation);
       if (result.benefit) {

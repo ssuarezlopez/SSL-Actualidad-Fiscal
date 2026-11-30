@@ -1,8 +1,3 @@
-function applyScale(amount, scale) {
-  const [threshold, fixed, rate] = scale.findLast(([threshold]) => BigInt(threshold) <= amount);
-  return BigInt(fixed) + rateQuota(amount - BigInt(threshold), rate);
-}
-
 function calculateIrpfSavings(data, { year, savingsBase, stateSavingsMinimum, regionalSavingsMinimum }) {
   const taxable = toCents(savingsBase || "0");
   const stateMin = toCents(stateSavingsMinimum || "0");
@@ -244,6 +239,7 @@ if (typeof document !== "undefined") {
     const available = Object.keys(irpfData.autonomicas[irpf.elements.territory.value]).reverse();
     years.replaceChildren(...available.map(year => new Option(year, year)));
     if (available.includes(previous)) years.value = previous;
+    document.getElementById("irpf-catalunya-source").hidden = irpf.elements.territory.value !== "catalunya";
     document.getElementById("irpf-ahorro-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_4-gravamen-base-liquidable-ahorro.html`;
     document.getElementById("irpf-aeat").href = `https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-ayuda-presentacion/irpf-${years.value}/8-cumplimentacion-irpf/8_4-cuota-integra/8_4_3-gravamen-base-liquidable-general/8_4_3_2-cuota-integra-autonomica.html`;
   }
