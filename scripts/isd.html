@@ -25,7 +25,7 @@
         <label>Punto de partida
           <select name="mode"><option value="base">Base liquidable</option><option value="gross">Base imponible antes de reducciones</option><option value="quota">Cuota tributaria ya calculada</option></select>
         </label>
-        <label>Base imponible individual antes de reducciones
+        <label><span data-gross-base-label>Base imponible individual antes de reducciones</span>
           <input name="grossBase" inputmode="decimal" placeholder="Ej. 100.000,00" required>
         </label>
         <label>Parentesco concreto en el grupo II
@@ -54,11 +54,33 @@
           <input name="lifeInsurance" inputmode="decimal" placeholder="0,00">
           <span class="metadata">Usa el importe conjunto con derecho a reducción por parentesco con el contratante o asegurado, según corresponda, y sin aplicar un régimen transitorio.</span>
         </label>
-        <label hidden><span data-business-label>Valor empresarial elegible incluido en la base</span>
+        <label hidden>Valoración empresarial
+          <select name="businessMode" disabled>
+            <option value="manual">Introducir el valor elegible ya determinado</option>
+            <option value="direct">Calcular empresa individual o negocio profesional</option>
+            <option value="shares">Calcular participaciones no cotizadas de una entidad</option>
+          </select>
+        </label>
+        <label hidden>Valor empresarial elegible incluido en la base
           <input name="businessBase" inputmode="decimal" placeholder="0,00" disabled>
           <span class="metadata" data-business-note></span>
         </label>
+        <label hidden>Valor fiscal de los activos afectos adquiridos <input name="businessFiscalAssets" inputmode="decimal" required disabled>
+          <span class="metadata">Suma los valores de los activos transmitidos, ya comprobados uno a uno conforme a las reglas de ISD, incluido el valor de referencia si procede.</span>
+        </label>
+        <label hidden>Cargas y deudas empresariales fiscalmente deducibles <input name="businessFiscalDebts" inputmode="decimal" placeholder="0,00" disabled>
+          <span class="metadata">En donaciones, comprueba los requisitos del artículo 17 de la Ley 29/1987, incluida la garantía real sobre el bien transmitido y la asunción fehaciente de pago para deducir deudas.</span>
+        </label>
+        <label hidden>Valor de mercado del bloque transmitido de participaciones <input name="shareMarket" inputmode="decimal" required disabled></label>
+        <label hidden>Valor declarado del bloque transmitido, si es superior <input name="shareDeclared" inputmode="decimal" placeholder="0,00" disabled></label>
+        <label hidden>Patrimonio neto positivo de la entidad <input name="companyNetEquity" inputmode="decimal" required disabled>
+          <span class="metadata">Para participaciones indirectas, grupos de sociedades o patrimonio neto no positivo, introduce el valor elegible que hayas comprobado.</span>
+        </label>
+        <label hidden>Activos de la entidad necesarios para la actividad <input name="companyOperatingAssets" inputmode="decimal" required disabled></label>
+        <label hidden>Deudas de la entidad derivadas de la actividad <input name="companyOperatingDebt" inputmode="decimal" placeholder="0,00" disabled></label>
+        <label class="check" hidden><input type="checkbox" name="businessEligibility" required disabled> He comprobado que se cumplen los requisitos de parentesco, afectación, dirección, escritura y mantenimiento que correspondan a la reducción seleccionada.</label>
         <label class="check" hidden><input type="checkbox" name="businessSecondary" disabled> No existen descendientes ni adoptados del causante y soy ascendiente, adoptante o colateral hasta tercer grado.</label>
+        <label class="check" hidden><input type="checkbox" name="businessEmployee" disabled> No soy cónyuge, descendiente ni adoptado del donante. Cumplo los requisitos del artículo 26.4 o 26 bis.5 para la reducción del 50 % por vinculación laboral o profesional, incluidas las antigüedades y, para participaciones, el control resultante.</label>
         <label hidden>Aportación elegible a un patrimonio protegido sujeta a Donaciones
           <input name="protectedContribution" inputmode="decimal" placeholder="0,00" disabled>
           <span class="metadata">Introduce solo la parte incluida en la base de Donaciones que excede la cuantía calificada como rendimiento del trabajo y cumple la Ley 41/2003.</span>

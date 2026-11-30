@@ -242,17 +242,34 @@ summary {cursor: pointer; font-weight: 600}
       </details>
       <details id="canary-irpf-deductions" hidden>
         <summary>Deducciones autonómicas de Canarias</summary>
-        <label class="check"><input type="checkbox" name="useCanaryDeductions" disabled> Calcular deducciones en tributación individual por edad, discapacidad, gastos sanitarios y alquiler de la vivienda habitual.</label>
+        <label class="check"><input type="checkbox" name="useCanaryDeductions" disabled> Calcular las deducciones por edad, discapacidad, gastos sanitarios y alquiler de la vivienda habitual.</label>
         <fieldset id="canary-deduction-fields" hidden disabled>
           <legend>Datos para las deducciones canarias</legend>
           <div class="form-grid">
+            <label>Modalidad de tributación
+              <select name="canaryFiling">
+                <option value="individual">Individual</option>
+                <option value="joint-single">Conjunta · Unidad familiar con un progenitor declarante</option>
+                <option value="joint-couple">Conjunta · Matrimonio</option>
+              </select>
+            </label>
             <label>Suma de bases imponibles general y del ahorro (casillas 0435 y 0460) <input name="canaryTaxBase" inputmode="decimal" required></label>
-            <label>Edad al devengo <input name="canaryDeductionAge" type="number" min="0" max="130" step="1" required></label>
-            <label>Discapacidad reconocida (%) <input name="canaryDegree" type="number" min="0" max="100" step="1" value="0" required></label>
-            <label>Gastos sanitarios fiscalmente elegibles <input name="canaryMedicalCosts" inputmode="decimal" placeholder="0,00"></label>
-            <label>Alquiler anual de vivienda habitual pagado como arrendatario, sin subvenciones <input name="canaryRentPaid" inputmode="decimal" placeholder="0,00"></label>
+            <label>Edad del declarante al devengo <input name="canaryDeductionAge" type="number" min="0" max="130" step="1" required></label>
+            <label>Discapacidad reconocida del declarante (%) <input name="canaryDegree" type="number" min="0" max="100" step="1" value="0" required></label>
+            <label>Gastos sanitarios elegibles imputables al declarante <input name="canaryMedicalCosts" inputmode="decimal" placeholder="0,00"></label>
+            <label>Alquiler anual sin subvenciones satisfecho por el declarante como firmante <input name="canaryRentPaid" inputmode="decimal" placeholder="0,00"></label>
           </div>
-          <p class="metadata">En gastos sanitarios, incluye los importes elegibles justificados con factura, como servicios médicos y gafas graduadas. Para el alquiler, confirma la residencia habitual durante más de un año y los datos exigidos del arrendador y del inmueble. Si hay ayudas al alquiler o tributas en conjunta, introduce la deducción ya calculada en el apartado anterior. <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008">Decreto Legislativo 1/2009 · Arts. 11, 15, 16 ter y 17</a></p>
+          <fieldset id="canary-spouse-deductions" hidden disabled>
+            <legend>Datos del cónyuge</legend>
+            <div class="form-grid">
+              <label>Edad del cónyuge al devengo <input name="canarySecondAge" type="number" min="0" max="130" step="1" required></label>
+              <label>Discapacidad reconocida del cónyuge (%) <input name="canarySecondDegree" type="number" min="0" max="100" step="1" value="0" required></label>
+              <label>Gastos sanitarios elegibles imputables al cónyuge <input name="canarySecondMedical" inputmode="decimal" placeholder="0,00"></label>
+              <label>Alquiler anual sin subvenciones satisfecho por el cónyuge como firmante <input name="canarySecondRent" inputmode="decimal" placeholder="0,00"></label>
+            </div>
+          </fieldset>
+          <p id="canary-joint-note" class="metadata" hidden>Introduce las bases liquidables y los mínimos aplicables a toda la unidad familiar en los apartados anteriores. Para estas deducciones, reparte los gastos entre declarantes sin duplicarlos e incluye los gastos sanitarios de familiares que dan derecho al mínimo cuando correspondan al pagador.</p>
+          <p class="metadata">Incluye gastos sanitarios elegibles justificados con factura. Para el alquiler, confirma la residencia habitual durante más de un año y los datos exigidos del arrendador y del inmueble. Si hay subvenciones, introduce la deducción de alquiler ya comprobada en Otras deducciones. <a href="https://www.boe.es/buscar/act.php?id=BOC-j-2009-90008">Decreto Legislativo 1/2009 · Arts. 2, 11, 15, 16 ter y 17</a></p>
         </fieldset>
       </details>
       <details>

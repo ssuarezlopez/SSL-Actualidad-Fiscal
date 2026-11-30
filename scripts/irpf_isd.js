@@ -28,28 +28,53 @@ function calculateIrpfDifferential({ state, regional, stateDeductions, regionalD
   return { net, payments, appliedWorkDeduction, appliedRegional, differential: available - appliedWorkDeduction - payments };
 }
 
-function calculateCanaryIrpfDeductions({ year, territory, canaryTaxBase, canaryDeductionAge, canaryDegree,
-  canaryMedicalCosts, canaryRentPaid }) {
+function calculateCanaryIrpfDeductions({ year, territory, canaryFiling, canaryTaxBase, canaryDeductionAge, canaryDegree,
+  canaryMedicalCosts, canaryRentPaid, canarySecondAge, canarySecondDegree, canarySecondMedical, canarySecondRent }) {
   if (territory !== "canarias" || !["2025", "2026"].includes(year)) {
     throw new Error("Estas deducciones se calculan para Canarias en los ejercicios 2025 y 2026.");
   }
   const taxable = toCents(canaryTaxBase);
-  const age = Number(canaryDeductionAge);
-  const degree = Number(canaryDegree);
-  if (!canaryDeductionAge || !Number.isInteger(age) || age < 0 || age > 130
-      || canaryDegree === "" || !Number.isInteger(degree) || degree < 0 || degree > 100) {
-    throw new Error("Introduce la edad y el grado de discapacidad reconocido al devengo.");
+  const joint = canaryFiling === "joint-single" || canaryFiling === "joint-couple";
+  const eligibleIncome = taxable <= (joint ? 6177000n : 4645500n);
+  const taxpayers = [[canaryDeductionAge, canaryDegree, canaryMedicalCosts, canaryRentPaid]];
+  if (canaryFiling === "joint-couple") {
+    taxpayers.push([canarySecondAge, canarySecondDegree, canarySecondMedical, canarySecondRent]);
   }
-  const eligibleIncome = taxable <= 4645500n;
-  const personal = eligibleIncome ? (age > 65 ? 16000n : 0n) + (degree >= 33 ? 40000n : 0n) : 0n;
-  const medicalCost = toCents(canaryMedicalCosts || "0");
-  const medicalLimit = eligibleIncome ? (age > 65 || degree >= 65 ? 60000n : 50000n) : 15000n;
-  const medicalPotential = rateQuota(medicalCost, 1200);
-  const medical = medicalPotential < medicalLimit ? medicalPotential : medicalLimit;
-  const rentPaid = toCents(canaryRentPaid || "0");
-  const rentLimit = age < 40 || age >= 75 ? 76000n : 74000n;
-  const rentPotential = eligibleIncome && rentPaid * 10n > taxable ? rateQuota(rentPaid, 2400) : 0n;
-  const rent = rentPotential < rentLimit ? rentPotential : rentLimit;
+  let personal = 0n;
+  let medical = 0n;
+  let totalMedicalCosts = 0n;
+  let rent = 0n;
+  let jointRent = 0n;
+  let lowShare = false;
+  for (const [ageValue, disability, expenses, paid] of taxpayers) {
+    const age = Number(ageValue);
+    const degree = Number(disability);
+    if (!ageValue || !Number.isInteger(age) || age < 0 || age > 130
+        || disability === "" || !Number.isInteger(degree) || degree < 0 || degree > 100) {
+      throw new Error("Introduce la edad y el grado de discapacidad reconocido de cada declarante al devengo.");
+    }
+    if (eligibleIncome) personal += (age > 65 ? 16000n : 0n) + (degree >= 33 ? 40000n : 0n);
+    const medicalCosts = toCents(expenses || "0");
+    totalMedicalCosts += medicalCosts;
+    const medicalLimit = eligibleIncome ? (age > 65 || degree >= 65 ? 60000n : 50000n) : 15000n;
+    const medicalPotential = rateQuota(medicalCosts, 1200);
+    medical += medicalPotential < medicalLimit ? medicalPotential : medicalLimit;
+    const rentPaid = toCents(paid || "0");
+    jointRent += rentPaid;
+    if (rentPaid > 0n && rentPaid * 10n <= taxable) lowShare = true;
+    if (eligibleIncome && rentPaid * 10n > taxable) {
+      const rentLimit = age < 40 || age >= 75 ? 76000n : 74000n;
+      const rentPotential = rateQuota(rentPaid, 2400);
+      rent += rentPotential < rentLimit ? rentPotential : rentLimit;
+    }
+  }
+  if (joint && eligibleIncome) {
+    const potential = rateQuota(totalMedicalCosts, 1200);
+    medical = potential < 70000n ? potential : 70000n;
+  }
+  if (canaryFiling === "joint-couple" && eligibleIncome && lowShare && jointRent * 10n > taxable) {
+    throw new Error("El alquiler conjunto supera el 10 %, pero algún firmante no lo supera con su parte. Introduce la deducción por alquiler ya comprobada en Otras deducciones y deja aquí los importes de alquiler en blanco.");
+  }
   return { personal, medical, rent, total: personal + medical + rent };
 }
 
@@ -118,9 +143,31 @@ function calculateMaternity({ maternityMonths, maternityIncrease, maternityAdvan
   return { gross, advance, difference: gross - advance };
 }
 
+function calculateBusinessValuation({ businessMode, businessFiscalAssets, businessFiscalDebts,
+  shareMarket, shareDeclared, companyNetEquity, companyOperatingAssets, companyOperatingDebt }) {
+  if (businessMode === "direct") {
+    const assets = toCents(businessFiscalAssets);
+    const debt = toCents(businessFiscalDebts || "0");
+    if (assets === 0n || debt > assets) throw new Error("Revisa el valor fiscal de los activos y sus cargas y deudas deducibles.");
+    const net = assets - debt;
+    return { net, eligible: net };
+  }
+  const market = toCents(shareMarket);
+  const declared = toCents(shareDeclared || "0");
+  const net = market > declared ? market : declared;
+  const equity = toCents(companyNetEquity);
+  const assets = toCents(companyOperatingAssets);
+  const debt = toCents(companyOperatingDebt || "0");
+  if (net === 0n || equity === 0n) throw new Error("Introduce un valor de las participaciones y un patrimonio neto positivos.");
+  const operatingNet = assets > debt ? assets - debt : 0n;
+  const eligibleNet = operatingNet < equity ? operatingNet : equity;
+  const eligible = (net * eligibleNet + equity / 2n) / equity;
+  return { net, eligible };
+}
+
 function calculateIsdReductions({ operation, group, relation, age, disability, grossBase, date,
   otherReductions, housingDonation, publicDocument, inheritedHome, totalHome, lifeInsurance,
-  businessBase, businessSecondary, protectedContribution }) {
+  businessBase, businessSecondary, businessEmployee, protectedContribution }) {
   const base = toCents(grossBase);
   const other = toCents(otherReductions || "0");
   const years = Number(age);
@@ -193,10 +240,11 @@ function calculateIsdReductions({ operation, group, relation, age, disability, g
       const [cap, rate] = degree >= 65 ? [2644400n, 9500] : degree >= 33 ? [2524200n, 9000] : [2404000n, 8500];
       housing = rateQuota(base < cap ? base : cap, rate);
     }
-    if (businessAmount + contribution > base || (businessAmount > 0n && (!publicDocument || !["I", "II"].includes(group)))) {
+    const qualifiedBusinessGift = businessEmployee ? group !== "I" : ["I", "II"].includes(group);
+    if (businessAmount + contribution > base || (businessAmount > 0n && (!publicDocument || !qualifiedBusinessGift))) {
       throw new Error("Comprueba la escritura, el parentesco y los valores elegibles incluidos en la base imponible.");
     }
-    business = rateQuota(businessAmount, 9500);
+    business = rateQuota(businessAmount, businessEmployee ? 5000 : 9500);
     protectedAssets = rateQuota(contribution, 9500);
   }
 
@@ -388,6 +436,9 @@ if (typeof document !== "undefined") {
   const irpfData = JSON.parse(document.getElementById("irpf-data").textContent);
   const irpf = bindCalculation(document.getElementById("irpf-form"), fields => {
     const inputs = Object.fromEntries(fields);
+    if (inputs.canaryFiling?.startsWith("joint-") && (inputs.incomeMode !== "bases" || inputs.minimumMode !== "manual")) {
+      throw new Error("Para tributación conjunta, selecciona las bases liquidables e introduce los mínimos que correspondan a la declaración conjunta.");
+    }
     const employment = inputs.incomeMode === "employment" ? calculateEmploymentIncome(inputs) : null;
     const rental = inputs.incomeMode === "rental"
       ? calculateRentalIncome({ ...inputs, rentalQualifies: fields.has("rentalQualifies") }) : null;
@@ -486,10 +537,15 @@ if (typeof document !== "undefined") {
     canaryToggle.disabled = !canary;
     canaryFields.hidden = !canary || !canaryToggle.checked;
     canaryFields.disabled = canaryFields.hidden;
+    const filing = irpf.elements.canaryFiling.value;
+    irpf.querySelector("#canary-joint-note").hidden = canaryFields.hidden || !filing.startsWith("joint-");
+    const spouse = irpf.querySelector("#canary-spouse-deductions");
+    spouse.hidden = canaryFields.hidden || filing !== "joint-couple";
+    spouse.disabled = spouse.hidden;
   }
   irpf.elements.minimumMode.addEventListener("change", updateIrpfFields);
   irpf.elements.incomeMode.addEventListener("change", updateIrpfFields);
-  for (const name of ["territory", "year", "rentalContractDate", "rentalQualifies", "rentalScenario", "useAnnualities", "useCanaryDeductions"]) {
+  for (const name of ["territory", "year", "rentalContractDate", "rentalQualifies", "rentalScenario", "useAnnualities", "useCanaryDeductions", "canaryFiling"]) {
     irpf.elements[name].addEventListener("change", updateIrpfFields);
   }
   updateIrpfFields();
@@ -502,6 +558,7 @@ if (typeof document !== "undefined") {
         operation: form.dataset.operation,
         publicDocument: fields.has("publicDocument"),
         businessSecondary: fields.has("businessSecondary"),
+        businessEmployee: fields.has("businessEmployee"),
         previousBonus: fields.has("previousBonus"),
         housingDonation: fields.has("housingDonation"),
         consanguineous: fields.has("consanguineous"),
@@ -510,6 +567,21 @@ if (typeof document !== "undefined") {
       };
       const fromBase = inputs.mode !== "quota";
       const galicia = inputs.territory === "galicia";
+      const detailedBusiness = inputs.businessMode === "direct" || inputs.businessMode === "shares";
+      const businessValuation = detailedBusiness ? calculateBusinessValuation(inputs) : null;
+      if (businessValuation) {
+        if (!fields.has("businessEligibility") || (inputs.operation !== "herencia" && !inputs.publicDocument)) {
+          throw new Error("Confirma los requisitos de la reducción empresarial y, para una donación, su formalización en escritura pública.");
+        }
+        const remainingBase = toCents(inputs.grossBase);
+        const specifiedOtherAssets = toCents(inputs.inheritedHome || "0") + toCents(inputs.lifeInsurance || "0")
+          + toCents(inputs.protectedContribution || "0");
+        if (specifiedOtherAssets > remainingBase) {
+          throw new Error("La vivienda, el seguro o la aportación al patrimonio protegido deben estar incluidos en la base imponible del resto de los bienes.");
+        }
+        inputs.grossBase = formatCents(remainingBase + businessValuation.net);
+        inputs.businessBase = formatCents(businessValuation.eligible);
+      }
       const reductions = inputs.mode === "gross"
         ? (galicia ? calculateGaliciaReductions(inputs) : calculateIsdReductions(inputs)) : null;
       if (reductions) inputs.liquidBase = formatCents(reductions.liquid);
@@ -521,10 +593,13 @@ if (typeof document !== "undefined") {
         ? `Cuota íntegra ${euros(result.gross)} · Coeficiente ${(result.coefficient / 10000).toLocaleString("es-ES", {minimumFractionDigits: 4})} · Corrección por salto ${euros(result.edgeAdjustment)} · Cuota tributaria ${euros(result.tax)} | `
         : "";
       const assetReductions = `${reductions?.business ? ` · Empresa o participaciones ${euros(reductions.business)}` : ""}${reductions?.protectedAssets ? ` · Patrimonio protegido ${euros(reductions.protectedAssets)}` : ""}`;
+      const valuation = businessValuation
+        ? `Valor neto transmitido ${euros(businessValuation.net)} · Parte elegible para la reducción ${euros(businessValuation.eligible)} · Base imponible total ${euros(toCents(inputs.grossBase))} | `
+        : "";
       const breakdown = reductions
         ? `Reducciones teóricas · Parentesco ${euros(reductions.kinship)} · Edad o discapacidad ${euros(reductions.personal)} · Donación para vivienda ${euros(reductions.housing)} · Vivienda heredada ${euros(reductions.homeInheritance)} · Seguro de vida ${euros(reductions.insurance)}${assetReductions} · Otras ${euros(reductions.other)} | Base liquidable ${euros(reductions.liquid)} | `
         : "";
-      return `${breakdown}${detail}${label} · ${benefit} aplicada ${euros(bonus)} · Cuota restante ${euros(after)}`;
+      return `${valuation}${breakdown}${detail}${label} · ${benefit} aplicada ${euros(bonus)} · Cuota restante ${euros(after)}`;
     });
     function updateIsdMode() {
       const { mode, group, housingDonation, territory, date } = isd.elements;
@@ -541,6 +616,9 @@ if (typeof document !== "undefined") {
       if (grossOption.disabled && mode.value === "gross") mode.value = "base";
       const gross = mode.value === "gross";
       const showBusiness = canarias && gross && (inheritance ? date.value >= "2024-01-01" : !housingDonation.checked);
+      const businessMode = showBusiness ? isd.elements.businessMode.value : "manual";
+      const directBusiness = businessMode === "direct";
+      const companyShares = businessMode === "shares";
       date.min = isdCoverageStart[territory.value];
       const panel = form.closest("section");
       for (const note of panel.querySelectorAll("[data-note]")) {
@@ -552,12 +630,15 @@ if (typeof document !== "undefined") {
         note.hidden = !visible[note.dataset.note];
       }
       form.querySelector("[data-donation-conditions]").hidden = inheritance;
-      form.querySelector("[data-public-document-label]").textContent = galicia
+      form.querySelector("[data-public-document-label]").textContent = galicia || directBusiness || companyShares
         ? "La donación se formalizó en escritura pública."
         : "La donación se formalizó en documento público y cumple los requisitos de formalización aplicables.";
+      form.querySelector("[data-gross-base-label]").textContent = directBusiness || companyShares
+        ? "Base imponible individual del resto de los bienes y derechos (0,00 € si solo se transmite la empresa o las participaciones)"
+        : "Base imponible individual antes de reducciones";
       form.querySelector("[data-business-note]").textContent = inheritance
         ? "Introduce el valor neto de la empresa o la parte de las participaciones no cotizadas que corresponde a activos afectos, si cumple los artículos 22 o 22 bis. Incluye solo el importe que ya figura en la base imponible y cuya elegibilidad has comprobado."
-        : "Introduce el valor neto empresarial o la parte elegible de las participaciones no cotizadas si eres cónyuge, descendiente o adoptado y cumples los requisitos de escritura, afectación o dirección y mantenimiento de los artículos 26 o 26 bis.";
+        : "Introduce el valor neto empresarial o la parte elegible de las participaciones no cotizadas. Comprueba los requisitos de los artículos 26 o 26 bis para la reducción familiar del 95 % o la reducción del 50 % por vinculación laboral o profesional.";
       const availability = {
         liquidBase: mode.value === "base",
         assets: mode.value !== "quota" && !andalucia,
@@ -570,7 +651,17 @@ if (typeof document !== "undefined") {
         inheritedHome: canarias && gross && inheritance,
         totalHome: canarias && gross && inheritance,
         lifeInsurance: canarias && gross && inheritance,
-        businessBase: showBusiness,
+        businessMode: showBusiness,
+        businessBase: showBusiness && businessMode === "manual",
+        businessFiscalAssets: directBusiness,
+        businessFiscalDebts: directBusiness,
+        shareMarket: companyShares,
+        shareDeclared: companyShares,
+        companyNetEquity: companyShares,
+        companyOperatingAssets: companyShares,
+        companyOperatingDebt: companyShares,
+        businessEligibility: directBusiness || companyShares,
+        businessEmployee: showBusiness && !inheritance && group.value !== "I",
         businessSecondary: showBusiness && inheritance && (group.value === "III" || (group.value === "II" && isd.elements.relation.value === "ascendant")),
         protectedContribution: canarias && gross && !inheritance && !housingDonation.checked,
         housingDonation: gross && !inheritance,
@@ -586,7 +677,7 @@ if (typeof document !== "undefined") {
         setFieldAvailable(isd.elements[name], enabled);
       }
     }
-    for (const name of ["mode", "group", "housingDonation", "territory", "date", "relation"]) {
+    for (const name of ["mode", "group", "housingDonation", "territory", "date", "relation", "businessMode"]) {
       isd.elements[name].addEventListener("change", updateIsdMode);
     }
     updateIsdMode();
