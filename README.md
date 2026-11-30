@@ -19,10 +19,12 @@ El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026.
 
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
 El simulador de TPO incluye compraventas ordinarias de vivienda usada en
-Canarias, Madrid, Andalucía, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
+Canarias, Madrid, Andalucía, Cataluña, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
 particulares en Canarias, Cataluña, Galicia y Madrid. En Canarias también se calcula la compraventa ordinaria entre particulares de turismos usados de combustión desde 2025, con el 5,5 % general y las cuotas fijas del artículo 38 ter. El valor de mercado o el obtenido de las tablas oficiales se introduce en el formulario. La vivienda usada se calcula
 al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
 sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 % y el de menores de 35 años al 3,5 %. En Madrid incluye el supuesto general de bonificación de vivienda habitual del 10 %. Las fechas de cobertura figuran junto al formulario.
+
+En Cataluña se aplica por tramos la tarifa general de vivienda usada del artículo 641-1 del Código tributario de Cataluña, con el cambio del 27/06/2025. Quedan fuera los tipos reducidos, las tarifas de grandes tenedores y los edificios enteros de viviendas. La cuota estimada puede diferir del modelo 600 por el redondeo del tipo medio.
 
 Las reglas del simulador están en `datos/tpo_vivienda.json`. El intervalo de
 cada regla delimita los devengos comprobados. Antes de ampliar un intervalo,
@@ -31,7 +33,7 @@ transitorias. Cuando cambie una regla, conserve el intervalo histórico y su
 fuente. Genere de nuevo el HTML con `python3 scripts/compilar.py`. Los datos
 introducidos se calculan en el navegador y el simulador no los transmite.
 
-El IRPF calcula la cuota íntegra correspondiente a las bases liquidables general y del ahorro para Canarias, Madrid, Andalucía y Galicia en 2024 y 2025, a partir de las partes del mínimo imputables a cada base introducidas por el usuario. Sucesiones y Donaciones calcula tarifa, coeficiente multiplicador, corrección por salto y bonificación por parentesco en Canarias desde la base liquidable. También admite una cuota tributaria previa.
+El IRPF calcula la cuota íntegra correspondiente a las bases liquidables general y del ahorro para Canarias, Madrid, Andalucía, Galicia y Cataluña en 2024 y 2025, a partir de las partes del mínimo imputables a cada base introducidas por el usuario. Para Cataluña, la escala general del artículo 611-1 del Código tributario de Cataluña cambia con efectos desde el 01/01/2025. Sucesiones y Donaciones calcula tarifa, coeficiente multiplicador, corrección por salto y bonificación por parentesco en Canarias desde la base liquidable. También admite una cuota tributaria previa.
 
 Se admite una estimación de la cuota diferencial de IRPF con deducciones y pagos a cuenta ya determinados. En ISD se incorporan reducciones canarias por parentesco, edad o discapacidad en herencias y el supuesto de donación dineraria única para primera vivienda habitual hasta 24.040 €.
 

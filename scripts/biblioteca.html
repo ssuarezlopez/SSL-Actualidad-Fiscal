@@ -80,7 +80,7 @@ summary {cursor: pointer; font-weight: 600}
   </section>
   <section class="panel" aria-labelledby="tpo">
     <h2 id="tpo">Simulador de TPO</h2>
-    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Canarias, Cataluña, Galicia y Madrid desde 2025. <strong>Turismos usados de combustión:</strong> Canarias desde 2025. Cobertura hasta el 29/11/2026.</p>
+    <p><strong>Vivienda usada:</strong> Canarias, Madrid, Cataluña, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana desde 2025 y Andalucía desde 2022. En la Comunitat Valenciana se cubre el tipo general hasta un valor de 1.000.000 €. <strong>Bienes muebles:</strong> Canarias, Cataluña, Galicia y Madrid desde 2025. <strong>Turismos usados de combustión:</strong> Canarias desde 2025. Cobertura hasta el 29/11/2026.</p>
     <p class="metadata">Para vivienda usada se calcula la adquisición completa por un único comprador, sin cargas deducibles. Las operaciones de bienes muebles y turismos son compraventas entre particulares. El supuesto general de bienes muebles excluye vehículos, valores, oro, metales preciosos y bienes para la reventa.</p>
     <noscript><p>Activa JavaScript para calcular la cuota en este navegador.</p></noscript>
     <form id="tpo-form" autocomplete="off" hidden>
@@ -129,13 +129,14 @@ summary {cursor: pointer; font-weight: 600}
       <p class="metadata" id="andalucia-note" hidden>El supuesto de vivienda habitual aplica el 6 % si el valor no supera 150.000 €. El 3,5 % exige ser menor de 35 años en el devengo y destinar el inmueble a vivienda habitual.</p>
       <p class="metadata" id="madrid-note" hidden>La bonificación general del 10 % exige comprador persona física, vivienda habitual y valor de hasta 250.000 €. Este supuesto excluye el tipo de familias numerosas y la bonificación del 100 % para jóvenes en determinados municipios.</p>
       <p class="metadata" id="madrid-movable-note" hidden>En Madrid se aplica el 4 % y, si el valor de mercado es inferior a 500 €, una bonificación del 100 % en la compra para uso particular de una persona física.</p>
+      <p class="metadata" id="catalunya-note" hidden>En Cataluña se estima la cuota por tramos de la tarifa general TUB. Quedan fuera los tipos reducidos, las compras sujetas a la tarifa de grandes tenedores y los edificios enteros de viviendas. El redondeo del tipo medio en el modelo 600 puede dar una cuota distinta.</p>
       <button type="submit">Calcular cuota</button>
       <div id="tpo-result" role="status"></div>
     </form>
   </section>
   <section class="panel" aria-labelledby="irpf">
     <h2 id="irpf">IRPF · Cuotas íntegras general y del ahorro</h2>
-    <p class="metadata">Ejercicios 2024 y 2025 para Canarias, Comunidad de Madrid, Andalucía y Galicia. Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos y rentas exentas con progresividad. La estimación opcional de la cuota diferencial admite deducciones y pagos a cuenta ya determinados.</p>
+    <p class="metadata">Ejercicios 2024 y 2025 para Canarias, Comunidad de Madrid, Andalucía, Galicia y Cataluña. Introduce las bases liquidables y las partes del mínimo personal y familiar imputables a cada base. Quedan fuera anualidades por alimentos y rentas exentas con progresividad. La estimación opcional de la cuota diferencial admite deducciones y pagos a cuenta ya determinados.</p>
     <form id="irpf-form" autocomplete="off" hidden>
       <div class="form-grid">
         <label>Comunidad de residencia
@@ -144,6 +145,7 @@ summary {cursor: pointer; font-weight: 600}
             <option value="madrid">Comunidad de Madrid</option>
             <option value="andalucia">Andalucía</option>
             <option value="galicia">Galicia</option>
+            <option value="catalunya">Cataluña</option>
           </select>
         </label>
         <label>Ejercicio fiscal <select name="year" required></select></label>
@@ -187,6 +189,7 @@ summary {cursor: pointer; font-weight: 600}
       <output aria-live="polite"></output>
     </form>
     <p><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a63">Ley del IRPF · arts. 63 y 74</a> · <a id="irpf-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala general autonómica</a> · <a id="irpf-ahorro-aeat" href="https://sede.agenciatributaria.gob.es/Sede/manuales-practicos.html">AEAT · Escala del ahorro, arts. 66 y 76</a></p>
+    <p id="irpf-catalunya-source" hidden><a href="https://www.boe.es/buscar/doc.php?id=BOE-A-2024-6951">Código tributario de Cataluña · art. 611-1</a> · <a href="https://www.boe.es/eli/es-ct/dl/2025/03/25/5">Decreto-ley 5/2025 · cambio de escala desde 2025</a></p>
   </section>
   <section class="panel" aria-labelledby="isd">
     <h2 id="isd">Sucesiones y Donaciones</h2>
