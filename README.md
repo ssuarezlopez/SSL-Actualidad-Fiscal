@@ -15,32 +15,42 @@ Abra `docs/index.html` en el navegador para buscar por palabras, referencia ofic
 
 El registro inicial incluye tres fichas contrastadas el 29 de noviembre de 2026. La cobertura pendiente del 25 al 29 de noviembre consta al pie de la biblioteca.
 
-## Códigos del BOE y simulador de TPO
+## Códigos del BOE y simuladores
 
 El catálogo de referencias oficiales se mantiene en `datos/catalogo_boe.json`.
-El simulador de TPO incluye compraventas ordinarias de vivienda usada en
-Canarias, Madrid, Andalucía, Cataluña, Galicia, Castilla-La Mancha, Región de Murcia y Comunitat Valenciana (hasta 1.000.000 €), y compraventas de bienes muebles entre
-particulares en Canarias, Cataluña, Galicia y Madrid. En Canarias también se calcula la compraventa ordinaria entre particulares de turismos usados de combustión desde 2025, con el 5,5 % general y las cuotas fijas del artículo 38 ter. El valor de mercado o el obtenido de las tablas oficiales se introduce en el formulario. La vivienda usada se calcula
-al tipo general y, en Canarias, incluye el supuesto de vivienda habitual
-sin otra vivienda y, en Andalucía, el caso general de vivienda habitual al 6 % y el de menores de 35 años al 3,5 %. En Madrid incluye el supuesto general de bonificación de vivienda habitual del 10 %. Las fechas de cobertura figuran junto al formulario.
+La biblioteca ofrece cuatro simuladores. Los formularios calculan en el navegador
+y no transmiten los datos introducidos.
 
-En Cataluña se aplica por tramos la tarifa general de vivienda usada del artículo 641-1 del Código tributario de Cataluña, con el cambio del 27/06/2025. Quedan fuera los tipos reducidos, las tarifas de grandes tenedores y los edificios enteros de viviendas. La cuota estimada puede diferir del modelo 600 por el redondeo del tipo medio.
+- **IRPF.** Ejercicios 2024 y 2025 para las 15 comunidades de régimen común.
+  Calcula cuotas íntegras estatal y autonómica de las bases general y del ahorro.
+  Admite mínimos ya determinados y calcula el mínimo individual ordinario por edad.
+  Si el único rendimiento es un salario ordinario, puede partir de la nómina bruta
+  anual y de las cotizaciones deducibles para calcular los gastos generales y
+  la reducción por trabajo. La estimación de la cuota diferencial admite deducciones
+  y pagos a cuenta ya determinados e incorpora, en el supuesto de salario cubierto,
+  la deducción por trabajo de 2025. Incluye el cálculo de maternidad para un hijo.
+  El formulario detalla el alcance de estos supuestos.
+- **TPO.** Incluye la compraventa ordinaria de vivienda usada al tipo general en las
+  15 comunidades de régimen común, con tramos marginales o tipo sobre todo el
+  importe según la comunidad. Conserva los supuestos de vivienda habitual ya
+  incorporados, los bienes muebles ordinarios en Canarias, Cataluña, Galicia y
+  Madrid, y los turismos usados de combustión en Canarias. Cubre el préstamo simple,
+  el alquiler estable de vivienda, la fianza personal independiente y la
+  constitución onerosa de pensiones en régimen común. En Canarias añade concesiones
+  sobre bienes muebles o inmuebles y opciones de compra inmobiliarias al tipo
+  general. En Cataluña, la estimación de la vivienda puede diferir del modelo 600
+  por el redondeo del tipo medio.
+- **Sucesiones y Donaciones.** Cada operación tiene su propio formulario. Ambos
+  comparten tarifa, coeficientes, reglas territoriales y valoración de usufructo y
+  nuda propiedad al constituirse los derechos. Se cubren Canarias, Madrid,
+  Andalucía y Castilla y León, con fechas y requisitos visibles al seleccionar
+  el territorio. Castilla y León parte de la base liquidable o de la cuota previa
+  e incluye la bonificación del 99 % cuando proceda. En Canarias también se puede
+  partir de la base imponible para calcular las reducciones cubiertas por
+  parentesco, edad, discapacidad, vivienda habitual heredada, seguro de vida o
+  donación dineraria para primera vivienda.
 
-Las reglas del simulador están en `datos/tpo_vivienda.json`. El intervalo de
-cada regla delimita los devengos comprobados. Antes de ampliar un intervalo,
-compruebe los cambios oficiales, sus fechas de efectos y sus disposiciones
-transitorias. Cuando cambie una regla, conserve el intervalo histórico y su
-fuente. Genere de nuevo el HTML con `python3 scripts/compilar.py`. Los datos
-introducidos se calculan en el navegador y el simulador no los transmite.
-
-El IRPF calcula la cuota íntegra correspondiente a las bases liquidables general y del ahorro para Canarias, Madrid, Andalucía, Galicia y Cataluña en 2024 y 2025, a partir de las partes del mínimo imputables a cada base introducidas por el usuario. Para Cataluña, la escala general del artículo 611-1 del Código tributario de Cataluña cambia con efectos desde el 01/01/2025. Sucesiones y Donaciones calcula tarifa, coeficiente multiplicador, corrección por salto y bonificación por parentesco en Canarias desde la base liquidable. También admite una cuota tributaria previa.
-
-Se admite una estimación de la cuota diferencial de IRPF con deducciones y pagos a cuenta ya determinados. En ISD se incorporan reducciones canarias por parentesco, edad o discapacidad en herencias y el supuesto de donación dineraria única para primera vivienda habitual hasta 24.040 €.
-
-La estimación del IRPF incluye maternidad para un hijo con meses de derecho y abonos anticipados aportados. El ISD canario incluye la vivienda habitual heredada cuyo valor conjunto no supera 200.000 € y seguros de vida elegibles integrados en la base.
-
-El formulario de usufructo permite valorar por separado el usufructo vitalicio o temporal simple y la nuda propiedad al constituirse los derechos, según la Ley 29/1987 y su reglamento.
-
-En Madrid también se calcula Sucesiones y Donaciones desde la base liquidable o la cuota previa para devengos desde el 01/01/2025. Se aplica la tarifa y el coeficiente madrileños, incluida la corrección por salto, y se distingue el cambio de bonificaciones del 01/07/2025. La cobertura excluye la acumulación de adquisiciones. Para el grupo III se simula una cuota enteramente atribuible a bienes y derechos declarados en el plazo que admite el artículo 25.
-
-Andalucía se calcula desde la base liquidable o la cuota previa para devengos desde el 01/01/2025. Se aplican la tarifa, los multiplicadores por parentesco y las bonificaciones de los artículos 37 a 40 de la Ley 5/2021, con la modificación de los requisitos de las donaciones desde el 01/01/2026. La cobertura se limita a donaciones con una sola entrega y sin acumulaciones.
+Cada regla delimita los ejercicios, los devengos y los supuestos contrastados.
+Antes de ampliar un período, comprueba las fuentes oficiales, las fechas de
+efectos y las disposiciones transitorias. Conserva los intervalos históricos.
+Genera el HTML con `python3 scripts/compilar.py`.

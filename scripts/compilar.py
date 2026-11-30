@@ -36,6 +36,27 @@ def display_date(value):
     return date.fromisoformat(value).strftime("%d/%m/%Y")
 
 
+def territory_options(territories, keys):
+    return "".join(f'<option value="{escape(key)}">{escape(territories[key])}</option>' for key in keys)
+
+
+def render_isd(territories):
+    template = (ROOT / "scripts" / "isd.html").read_text(encoding="utf-8")
+    simulators = (
+        ("Sucesiones", "herencia", 'id="usufruct"',
+         "En el supuesto ordinario entre residentes, selecciona la comunidad de residencia habitual del causante. El artículo 28 de la Ley 22/2009 toma como referencia los cinco años anteriores al devengo."),
+        ("Donaciones", "donacion", "",
+         "En el supuesto ordinario entre residentes, selecciona la comunidad donde radica el inmueble donado. Para el dinero y los demás bienes muebles, selecciona la de residencia habitual del donatario conforme al artículo 28 de la Ley 22/2009."),
+    )
+    return "\n".join(template.replace("{{seccionisd}}", title.lower())
+                     .replace("{{tituloisd}}", title)
+                     .replace("{{operacionisd}}", operation)
+                     .replace("{{anclausufructo}}", anchor)
+                     .replace("{{conexionisd}}", connection)
+                     .replace("{{territoriosisd}}", territories)
+                     for title, operation, anchor, connection in simulators)
+
+
 def render_record(record):
     reference = record["referencia"]
     dates = [
@@ -79,15 +100,14 @@ def build():
     irpf = json.loads((ROOT / "datos" / "irpf_general.json").read_text(encoding="utf-8"))
     isd = {
         territory: json.loads((ROOT / "datos" / f"isd_{territory}.json").read_text(encoding="utf-8"))
-        for territory in ("canarias", "madrid", "andalucia")
+        for territory in ("estatal", "madrid", "andalucia")
     }
+    isd = {"canarias": isd["estatal"], "madrid": isd["madrid"], "andalucia": isd["andalucia"],
+           "castilla-y-leon": isd["estatal"]}
+    territories = tpo["territorios"]
     catalog_links = "\n".join(
         f'<li>{official_link(item["nombre"], item["url"])}<p>{escape(item["uso"])}</p></li>'
         for item in catalog
-    )
-    territories = "".join(
-        f'<option value="{escape(key)}">{escape(name)}</option>'
-        for key, name in tpo["territorios"].items()
     )
     first_date = min(rule["desde"] for rule in tpo["reglas"])
     last_date = max(rule["hasta"] for rule in tpo["reglas"])
@@ -100,7 +120,10 @@ def build():
     replacements = {
         "{{informes}}": archive,
         "{{codigos}}": catalog_links,
-        "{{territorios}}": territories,
+        "{{territorios}}": territory_options(territories, territories),
+        "{{operacionestpo}}": territory_options({key: item["label"] for key, item in tpo["otras_operaciones"].items()}, tpo["otras_operaciones"]),
+        "{{territoriosirpf}}": territory_options(territories, irpf["autonomicas"]),
+        "{{simuladoresisd}}": render_isd(territory_options(territories, isd)),
         "{{tpoinicio}}": first_date,
         "{{tpofin}}": last_date,
         "{{tpodatos}}": json.dumps(tpo, ensure_ascii=False).replace("<", r"\u003c"),
